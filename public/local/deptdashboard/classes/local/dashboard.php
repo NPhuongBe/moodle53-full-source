@@ -29,6 +29,12 @@ class dashboard {
         return false;
     }
 
+    /** Whether the current account is allowed to view a concrete department category. */
+    private static function can_view_department_category(object $category): bool {
+        return self::can_view_all() || has_capability('local/deptdashboard:view',
+            \context_coursecat::instance((int)$category->id));
+    }
+
     /** Required evidence types shown in the course checklist. */
     public static function material_types(): array {
         return ['slides', 'references', 'syllabus'];
@@ -87,6 +93,7 @@ class dashboard {
                     $parent = $all[$root->parent] ?? null;
                     if (!$parent || !self::is_cohort_category($parent->name) ||
                             self::normalise_department($root->name) !== $departmentkey ||
+                            !self::can_view_department_category($root) ||
                             !self::is_category_descendant_path($root->path, $year->path)) {
                         continue;
                     }
@@ -136,6 +143,7 @@ class dashboard {
                 $parent = $all[$root->parent] ?? null;
                 if ($parent && self::is_cohort_category($parent->name) &&
                         isset($keys[self::normalise_department($root->name)]) &&
+                        self::can_view_department_category($root) &&
                         self::is_category_descendant_path($root->path, $year->path)) {
                     $years[$year->id] = $year;
                     break;
@@ -160,6 +168,7 @@ class dashboard {
             $parent = $all[$root->parent] ?? null;
             if (!$parent || !self::is_cohort_category($parent->name) ||
                     !isset($keys[self::normalise_department($root->name)]) ||
+                    !self::can_view_department_category($root) ||
                     !self::is_category_descendant_path($root->path, $years[$yearid]->path)) {
                 continue;
             }
@@ -251,6 +260,7 @@ class dashboard {
             $parent = $allcategories[$category->parent] ?? null;
             if ($parent && self::is_cohort_category($parent->name) &&
                     isset($departmentkeys[self::normalise_department($category->name)]) &&
+                    self::can_view_department_category($category) &&
                     self::is_category_descendant_path($category->path, $scopepath)) {
                 $departmentroots[] = $category;
             }
@@ -547,7 +557,7 @@ class dashboard {
         return $result;
     }
 
-    /** Count substantive teaching events per lecturer and course within the selected date range. */
+    /** Summarise substantive teaching events per lecturer and course within the selected date range. */
     private static function teacher_activity_map(array $courseids, int $start, int $end): array {
         global $DB;
         if (!$courseids || !$start || !$end) {
@@ -563,7 +573,8 @@ class dashboard {
             'starttime' => $start,
             'endtime' => $end,
         ];
-        $records = $DB->get_recordset_sql("SELECT l.courseid, l.userid, COUNT(DISTINCT l.id) AS activitycount
+        $records = $DB->get_recordset_sql("SELECT l.courseid, l.userid, l.component, l.action,
+                    COUNT(DISTINCT l.id) AS activitycount
                 FROM {logstore_standard_log} l
                 JOIN {context} ctx ON ctx.contextlevel = :contextlevel AND ctx.instanceid = l.courseid
                 JOIN {role_assignments} ra ON ra.userid = l.userid
@@ -576,13 +587,58 @@ class dashboard {
                 JOIN {user} u ON u.id = l.userid AND u.deleted = 0 AND u.suspended = 0
                 WHERE l.courseid {$coursesql} AND l.edulevel = :teachinglevel
                     AND l.crud <> :readcrud AND l.timecreated >= :starttime AND l.timecreated <= :endtime
-                GROUP BY l.courseid, l.userid", $params);
+                GROUP BY l.courseid, l.userid, l.component, l.action", $params);
         $result = [];
         foreach ($records as $record) {
-            $result[(int)$record->courseid][(int)$record->userid] = (int)$record->activitycount;
+            $courseid = (int)$record->courseid;
+            $userid = (int)$record->userid;
+            $count = (int)$record->activitycount;
+            if (!isset($result[$courseid][$userid])) {
+                $result[$courseid][$userid] = ['count' => 0, 'groups' => []];
+            }
+            $result[$courseid][$userid]['count'] += $count;
+            $component = self::teaching_component_label((string)$record->component);
+            $action = self::teaching_action_label((string)$record->action);
+            $groupkey = $component . "\0" . $action;
+            $result[$courseid][$userid]['groups'][$groupkey] = [
+                'component' => $component,
+                'action' => $action,
+                'count' => $count,
+            ];
         }
         $records->close();
+        foreach ($result as &$courseactivity) {
+            foreach ($courseactivity as &$teacheractivity) {
+                uasort($teacheractivity['groups'], static function($left, $right): int {
+                    return $right['count'] <=> $left['count'];
+                });
+                $teacheractivity['summary'] = implode('; ', array_map(static function($group): string {
+                    return $group['component'] . ': ' . $group['action'] . ' (' . $group['count'] . ')';
+                }, array_values($teacheractivity['groups'])));
+                unset($teacheractivity['groups']);
+            }
+            unset($teacheractivity);
+        }
+        unset($courseactivity);
         return $result;
+    }
+
+    /** Convert a Moodle component identifier to a readable module name. */
+    private static function teaching_component_label(string $component): string {
+        $stringmanager = get_string_manager();
+        if ($component && $stringmanager->string_exists('pluginname', $component)) {
+            return get_string('pluginname', $component);
+        }
+        return $component === 'core' ? get_string('moodle') : $component;
+    }
+
+    /** Convert standard Moodle log actions to Vietnamese labels. */
+    private static function teaching_action_label(string $action): string {
+        $key = 'teachingaction_' . clean_param($action, PARAM_ALPHANUMEXT);
+        if (get_string_manager()->string_exists($key, 'local_deptdashboard')) {
+            return get_string($key, 'local_deptdashboard');
+        }
+        return str_replace('_', ' ', $action);
     }
 
     /** Return enabled Moodle accounts whose department profile matches the selected category tree. */
