@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<XMLDB PATH="local/deptdashboard/db" VERSION="20261130" COMMENT="Department dashboard material mapping">
+  <TABLES>
+    <TABLE NAME="local_deptdash_mat" COMMENT="Required learning materials linked to course activities">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true" />
+        <FIELD NAME="courseid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" />
+        <FIELD NAME="materialtype" TYPE="char" LENGTH="24" NOTNULL="true" DEFAULT="" />
+        <FIELD NAME="cmid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" />
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" />
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" />
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id" />
+        <KEY NAME="courseid_fk" TYPE="foreign" FIELDS="courseid" REFTABLE="course" REFFIELDS="id" />
+        <KEY NAME="cmid_fk" TYPE="foreign" FIELDS="cmid" REFTABLE="course_modules" REFFIELDS="id" />
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="course_type_uix" UNIQUE="true" FIELDS="courseid, materialtype" />
+        <INDEX NAME="cmid_ix" UNIQUE="false" FIELDS="cmid" />
+      </INDEXES>
+    </TABLE>
+  </TABLES>
+</XMLDB>

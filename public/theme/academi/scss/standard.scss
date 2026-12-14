@@ -1,0 +1,2339 @@
+i.icon {
+    font-size: 16px;
+}
+label {
+    padding-top: 0;
+}
+legend {
+    float: left;
+    font-size: 16px;
+    color: $grey;
+    line-height: 20px;
+    padding-bottom: 20px;
+    border-bottom-color: $light_grey;
+    + div {
+        clear: both;
+    }
+}
+.close:hover {
+    background: none;
+}
+#backToTop {
+    height: auto;
+    border: 1px solid $white;
+    padding: 0 10px;
+    position: fixed;
+    right: 2rem;
+    bottom: 9rem;
+    z-index: 1;
+}
+#page.drawers.show-drawer-right #backToTop {
+    right: calc(315px + 2rem);
+}
+#recipientform,
+.langimport {
+    select {
+        max-width: 100%;
+    }
+}
+.activity-add .pluscontainer {
+    border-color: $primary;
+}
+.moodle-dialogue-base button.closebutton:hover,
+.moodle-dialogue-base button.closebutton:focus {
+    background: none;
+}
+.moodle-dialogue-bd .nav-pills .nav-link.active {
+    background: $primary;
+}
+.action-menu .menubar .action-menu-trigger .dropdown .dropdown-toggle {
+    height: 34px;
+    border: 0;
+    background: none;
+}
+.collapsable-section a.btn-icon {
+    height: 34px;
+    span {
+        margin-right: 0 !important;
+    }
+}
+.listitem .action-menu .dropdown-toggle {
+    box-shadow: none;
+    i.icon {
+        margin: 0;
+    }
+}
+.activity-navigation {
+    #prev-activity-link,
+    #next-activity-link {
+        text-align: left;
+    }
+    a.btn.btn-link {
+        color: $primary;
+        &:hover {
+            color: $primary;
+        }
+    }
+}
+.form-autocomplete-downarrow {
+    top: .5rem;
+}
+.form-autocomplete-suggestions,
+.form-autocomplete-selection {
+    li {
+        &:hover,
+        &:focus,
+        &[aria-selected="true"] {
+            background: $primary;
+            box-shadow: none;
+        }
+    }
+    span {
+        &.badge {
+            color: $white !important;
+            background: $primary;
+            padding: 5px;
+            box-shadow: none;
+        }
+    }
+}
+.collapsible-actions {
+    padding: 14px 0 18px;
+    a {
+        font-weight: bold;
+        font-size: 12px;
+        color: $color_storm_dust_approx;
+        line-height: 24px;
+    }
+}
+[role="treeitem"][aria-expanded="true"] {
+    &.focus > *:first-child,
+    &:focus > *:first-child {
+        box-shadow: none;
+    }
+}
+.moodle-actionmenu[data-enhanced].show .menu {
+    padding: 0;
+    border-color: $color_whisper;
+    border-radius: 0;
+    box-shadow: none;
+    margin: 0;
+    a {
+        &:hover,
+        &:focus {
+            color: $dark_grey;
+            background: $light_grey;
+            border-radius: 0;
+            text-decoration: none;
+            outline: 0;
+        }
+    }
+}
+.moodle-dialogue-base .closebutton {
+    color: $color_montana;
+}
+.userlist table#participants th {
+    vertical-align: middle;
+}
+.participationselectform > div {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.userselector {
+    select[size] {
+        max-width: none;
+        height: auto;
+    }
+    > .form-inline {
+        display: block;
+        margin-top: 10px;
+        margin-bottom: 10px;
+        .collapsibleregioninner .form-check {
+            justify-content: normal;
+        }
+    }
+    div label {
+        display: inline-block;
+    }
+    #userselector_options {
+        width: 100%;
+    }
+}
+.generalbox form .userselector + p {
+    margin-top: 10px;
+}
+.commands {
+    margin: 10px 0;
+}
+.mdl-left {
+    margin: 10px 0;
+}
+.btn-navbar .icon-bar + .icon-bar {
+    margin-top: 4px;
+}
+.form-buttons {
+    background: none;
+    border-top: 0;
+}
+#fitem_id_submitbutton {
+    background: none;
+    border-top: 0;
+}
+#fgroup_id_buttonar {
+    background: none;
+    border-top: 0;
+}
+#page-admin-index #page-content .alert a.download {
+    color: $white;
+}
+.alert .btn-close {
+    line-height: normal;
+    display: inline-block;
+}
+.dir-rtl {
+    .blog_entry .audience {
+        text-align: left;
+        margin: 5px 0;
+    }
+    .moodle-actionmenu[data-enhanced].show .menu.align-tr-br {
+        right: 0;
+        left: auto;
+    }
+}
+
+@media (max-width: 574px) {
+    .dir-rtl {
+        .form-buttons,
+        .path-admin .buttons {
+            padding-right: 0;
+        }
+        .blog_entry .content {
+            margin-left: 0;
+            margin-right: 23px;
+        }
+    }
+}
+
+/* Page Content */
+.drawer-toggles .drawer-right-toggle {
+    z-index: 3;
+}
+.main-inner {
+    .drawer-left-toggle,
+    .drawer-right-toggle {
+        button {
+            background: $primary;
+            &.btn {
+                &:not(:disabled):not(.disabled) {
+                    color: $white;
+                    border-color: $primary;
+                    background-color: $primary;
+                }
+                &:not(:disabled):not(.disabled):hover,
+                &:not(:disabled):not(.disabled):focus {
+                    border-color: $secondary;
+                    background-color: $secondary;
+                }
+            }
+        }
+    }
+    .drawer-toggles .drawer-toggler button {
+        padding: 0 10px;
+        &:hover,
+        &:focus {
+            color: $white;
+            background: $secondary;
+            box-shadow: none;
+        }
+        span img {
+            margin-top: -5px;
+            filter: brightness(0) invert(1);
+        }
+    }
+    .secondary-navigation .moremenu .nav-link[data-toggle="tab"]:after {
+        display: none;
+    }
+}
+.secondary-navigation {
+    .navigation {
+        border-bottom: 0;
+        .nav.nav-tabs {
+            max-width: none;
+        }
+    }
+    + #page-content #region-main {
+        border-top: 0;
+        border-radius: 0;
+        padding-top: 0;
+        margin-top: 0;
+        > div[role="main"] > .buttons {
+            margin: 0 20px;
+        }
+    }
+    .moremenu .nav-tabs {
+        .dropdownmoremenu .dropdown-menu {
+            margin-top: 0;
+            top: 100% !important;
+            transform: none !important;
+            left: auto !important;
+            right: 0;
+            // Same background as the tab items (li.nav-item).
+            background-color: $wild_sand;
+        }
+    }
+}
+.tertiary-navigation {
+    border: 0;
+    .navitem-divider {
+        display: none;
+    }
+    .tertiary-navigation-selector .dropdown-toggle {
+        padding: 0 15px;
+    }
+    .navitem {
+        a.btn-link {
+            display: flex;
+            align-items: center;
+        }
+        .extrafilters {
+            .dropdown-toggle {
+                &:hover,
+                &:focus,
+                &:active {
+                    color: $gray-900;
+                    background: none;
+                }
+            }
+            .dropdown-menu .flex-column form .row {
+                padding: 0;
+            }
+        }
+        .dropdown .dropdown-toggle {
+            border-color: transparent;
+        }
+        form .me-1 {
+            margin-bottom: 0;
+        }
+    }
+}
+#page-grade-report-grader-index #page.drawers.hasstickyfooter {
+    margin-bottom: 90px;
+}
+.hasstickyfooter {
+    height: auto;
+    .btn-toolbar .btn {
+        height: auto;
+        border: 0;
+        margin-right: 10px;
+        &:last-child {
+            margin-right: 0;
+        }
+        &:hover {
+            color: $white;
+        }
+    }
+    .stickyfooter .ms-auto .btn {
+        padding-top: 0;
+        padding-left: .5rem;
+        &:hover {
+            color: $white;
+        }
+    }
+}
+.card.card-block .action-menu .menubar .dropdown a i.icon {
+    margin-right: 5px;
+}
+body:not(.pagelayout-maintenance) #page-wrapper {
+    height: auto;
+    margin-top: 60px;
+}
+#page {
+    margin-top: 0;
+    #page-header {
+        max-width: none;
+        display: block;
+        margin-bottom: 15px;
+        padding-top: 0;
+        .d-flex {
+            .header-actions-container .simplesearchform .input-group .input-group-append button {
+                border-top-right-radius: 5px;
+                border-bottom-right-radius: 5px;
+            }
+        }
+        .card {
+            border: 0;
+            .card-body {
+                padding: 0;
+            }
+            .card-block .menubar .dropdown {
+                .dropdown-toggle i {
+                    margin: 0;
+                }
+                .dropdown-menu .dropdown-item i {
+                    color: $primary;
+                }
+            }
+            #page-navbar {
+                height: 100%;
+                box-shadow: 1px 1px 5px $black_20;
+                border-top-left-radius: 10px;
+                border-bottom-left-radius: 10px;
+            }
+        }
+        .page-header-image {
+            margin-top: 0;
+        }
+    }
+    #page-content .has-blocks .card.card-block .course-content .weeks li.section {
+        .right .section_action_menu .action-menu .menubar .dropdown .dropdown-menu a.dropdown-item i.icon {
+            color: $primary;
+        }
+        .content {
+            ul.section li .mod-indent-outer .action-menu .menubar .dropdown .dropdown-menu .dropdown-item i.icon {
+                color: $primary;
+            }
+            .sectionname .inplaceeditable .quickeditlink i.icon {
+                vertical-align: top;
+                &:before {
+                    font-size: 12px;
+                }
+            }
+        }
+    }
+}
+.page-context-header {
+    align-items: center;
+    .header-button-group {
+        margin-left: 10px;
+    }
+    .page-header-image {
+        margin-top: 0;
+        > a,
+        img {
+            width: 100%;
+            height: auto;
+        }
+        a .userinitials {
+            width: 40px;
+            height: 40px;
+            font-size: 16px;
+            padding: 0;
+            display: flex;
+            align-items: center;
+        }
+    }
+}
+.filter-group .d-flex .text-reset {
+    border: 0;
+    i {
+        margin: 0;
+    }
+    .btn-icon {
+        &:hover,
+        &:focus {
+            text-decoration: none;
+            background: none;
+            span {
+                color: $primary;
+            }
+            i {
+                color: $black;
+            }
+        }
+    }
+}
+#region-main {
+    float: none;
+    border-radius: 10px;
+    overflow-x: visible;
+    &:not(.login-layout-right) {
+        padding: 0 15px 15px;
+    }
+    .mform:not(.unresponsive) .fitem .fitemtitle label {
+        font-weight: normal;
+    }
+    div[role="main"] .pull-left + .no-overflow {
+        overflow: visible;
+    }
+    .singlebutton {
+        margin-bottom: 10px;
+        &:last-child {
+            margin-bottom: 0;
+        }
+        &.enrolusersbutton .btn {
+            background-color: $primary;
+            &:hover,
+            &:focus {
+                background-color: $color_charcoal;
+            }
+        }
+    }
+    &.has-blocks.dashboard-card-deck .dashboard-card .card-body .card-title {
+        width: 100%;
+        margin-right: 0;
+    }
+    .block-myoverview {
+        .progress {
+            border-radius: 5px;
+            .progress-bar {
+                background-color: $secondary;
+            }
+        }
+    }
+}
+
+.dir-rtl .card.card-block .action-menu .menubar .dropdown a i {
+    margin-left: 5px;
+    margin-right: 0;
+}
+
+@media (max-width: 767px) {
+    .secondary-navigation + #page-content #region-main {
+        padding: 0;
+    }
+}
+
+@media (max-width: 575px) {
+    .card.card-block .action-menu .menubar .dropdown .dropdown-menu {
+        left: 0;
+        right: auto;
+    }
+    .dir-rtl .card.card-block .action-menu .menubar .dropdown .dropdown-menu {
+        right: 0;
+        left: auto;
+    }
+}
+
+@media (max-width: 450px) {
+    .secondary-navigation .moremenu .nav-tabs .dropdownmoremenu .dropdown-menu {
+        left: 0 !important;
+    }
+}
+/* End of Page Content */
+
+/* Site Admin */
+#page-site-index {
+    #header {
+        margin-bottom: 0;
+    }
+}
+/* End of Site Admin */
+
+/* Quiz */
+#page-mod-quiz-mod #id_reviewoptionshdr .fitemtitle {
+    min-height: 3em;
+    height: auto;
+}
+#page-mod-quiz-edit {
+    .add-menu-outer {
+        bottom: 0;
+    }
+    .section-heading {
+        font-size: 1rem;
+    }
+    .section .activity {
+        .actions {
+            align-items: center;
+            .version-selection {
+                padding: 5px;
+            }
+        }
+        .editing_move {
+            top: 15px;
+            left: 5px;
+        }
+    }
+    ul.slots .activityinstance span.instancename {
+        height: auto;
+    }
+    .mod_quiz-edit-action-buttons input.btn {
+        height: 100%;
+    }
+    li.section.shuffled .slotnumber.shuffled {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    ul.slots li.section li.activity .activityinstance {
+        margin-bottom: 0;
+    }
+    .inplaceeditable .quickeditlink {
+        display: flex;
+        .quickediticon {
+            margin-top: 0;
+            margin-left: 5px;
+        }
+    }
+}
+#page-mod-quiz-attempt .submitbtns {
+    text-align: right;
+    .mod_quiz-next-nav {
+        float: none;
+    }
+}
+#page-admin-registration-register .registration_textfield {
+    width: auto;
+}
+#page-admin-roles-usersroles p {
+    margin: 15px 0;
+}
+.quizstartbuttondiv .btn-secondary {
+    color: $white;
+    background: $primary;
+    box-shadow: none;
+}
+.quizstartbuttondiv .btn-secondary:hover,
+.quizstartbuttondiv .btn-secondary:focus,
+.quizstartbuttondiv .btn-secondary:focus:active {
+    color: $white;
+    background: $secondary;
+    box-shadow: none;
+}
+.groupmanagementtable {
+    #buttonscell p.arrow_button input {
+        width: 100%;
+        margin: 10px auto 0;
+    }
+    #existingcell select,
+    #potentialcell select {
+        height: 100%;
+    }
+}
+.calendar-event-panel {
+    background: none;
+}
+.felement.fstatic {
+    padding-top: 0;
+}
+.fcontainer .root_setting .form-group {
+    margin-bottom: 10px;
+    .checkbox .form-check {
+        .form-check-input {
+            margin-top: 15px;
+            margin-bottom: 10px;
+        }
+        label {
+            margin: 10px 0;
+        }
+    }
+}
+form#coursesearch {
+    clear: both;
+    fieldset.coursesearchbox {
+        label {
+            color: $color_charcoal;
+            padding-top: 7px;
+        }
+        .input-group-btn {
+            position: absolute;
+            right: 0;
+            z-index: 4;
+        }
+        input[type="text"] {
+            max-width: 300px;
+            padding: 0 10px;
+        }
+        input[type="submit"] {
+            width: 40px;
+            height: 40px;
+            vertical-align: top;
+            background: $color_charcoal url([[pix:theme|ic-search]]) no-repeat center center;
+            padding: 0;
+            margin-right: 10px;
+            text-indent: -9999em;
+            text-transform: capitalize;
+        }
+    }
+}
+body {
+    &:not(.path-admin) #page.drawers {
+        padding: 0;
+    }
+}
+.path-admin {
+    .buttons {
+        background: none;
+        border-top: 0;
+        text-align: right;
+        padding-left: 0;
+    }
+    &.path-admin-roles:not(.format-site) .secondary-navigation .navigation .nav-tabs {
+        margin: 0;
+    }
+    .roleassigntable {
+        #removeselect_wrapper,
+        #addselect_wrapper {
+            select {
+                height: 100%;
+            }
+        }
+    }
+}
+.path-admin .buttons input[type="submit"],
+td.submit input {
+    background: $secondary;
+    border: 0;
+    text-shadow: none;
+    &:hover,
+    &:focus,
+    &:active,
+    &.active,
+    &.disabled,
+    &[disabled] {
+        color: $white;
+        background: $color_charcoal;
+    }
+}
+tr.discussion {
+    td .dropdown {
+        a.btn-link:hover {
+            background: none;
+        }
+        .dropdown-menu .dropdown-item a.btn {
+            color: $primary;
+            &:hover,
+            &:focus,
+            &.btn:active {
+                color: $white;
+                background: $primary;
+            }
+        }
+    }
+    .btn i.icon {
+        color: $primary;
+    }
+}
+#notice .singlebutton + .singlebutton input {
+    font-weight: bold;
+    font-family: Arial, Helvetica, sans-serif;
+    color: $white;
+    text-shadow: none;
+    background: $primary;
+    padding: 11px 16px;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    &:hover,
+    &:focus {
+        color: $white;
+        background: $color_charcoal;
+        outline: 0;
+    }
+}
+.category_subcategories,
+form#movecourses table,
+#page-admin-course-index .editcourse,
+.user-enroller-panel .uep-search-results .users,
+.user-enroller-panel .uep-search-results .cohorts {
+    tbody > tr:nth-child(2n + 1) {
+        > td,
+        > th {
+            background: $wild_sand;
+        }
+    }
+}
+.userprofile .userprofilebox {
+    .descriptionbox {
+        .description {
+            margin: 0 0 10px;
+            p {
+                color: $seal_brown;
+                line-height: 18px;
+                margin-bottom: 0;
+            }
+        }
+        .list {
+            margin: 0;
+            overflow: hidden;
+            dt {
+                float: none;
+                width: auto;
+                clear: none;
+            }
+            dd {
+                margin: 0 0 10px;
+                clear: none;
+            }
+        }
+    }
+    .profilepicture a {
+        display: block;
+    }
+}
+.felement.fstatic {
+    padding-top: 0;
+}
+.userenrolment {
+    tr {
+        th {
+            color: $white;
+            background: $primary;
+            padding: 4px;
+        }
+        a {
+            color: $white;
+        }
+    }
+}
+.no-overflow > .generaltable {
+    margin-bottom: 20px;
+}
+.generaltable .qbank-column-list .qbank-sortable-column td {
+    vertical-align: middle;
+}
+div.backup-section + form {
+    background: none;
+    border-top: 0;
+}
+.maincalendar {
+    .calendartable td {
+        vertical-align: middle;
+    }
+    .calendarmonth td.today .day-number-circle {
+        background: $primary;
+    }
+}
+#dateselector-calendar-panel * {
+    font-weight: normal;
+    #dateselector-calendar-content {
+        border: 1px solid $mercury;
+        border-radius: 10px;
+    }
+}
+
+
+.messaging-area-container {
+    .btn.btn-link {
+        color: $primary;
+    }
+    .messaging-area {
+        height: 507px;
+        .contacts-area {
+            height: auto;
+            .tabs .tab {
+                height: auto;
+                &:hover,
+                &:focus,
+                &.selected {
+                    color: $primary;
+                }
+                div {
+                    color: $primary;
+                }
+            }
+            .contacts .contact {
+                &:hover,
+                .selected {
+                    background-color: $primary;
+                }
+                .picture {
+                    border-color: inherit;
+                }
+            }
+        }
+    }
+}
+#coursesearch .coursesearchbox label {
+    margin-right: 7px;
+}
+.jsenabled .visibleifjs {
+    vertical-align: top;
+    margin-top: 15px;
+}
+
+.dir-rtl {
+    .path-admin .buttons {
+        background: none;
+        border-top: 0;
+    }
+    div.backup-section + form {
+        background: none;
+        border-top: 0;
+    }
+    #coursesearch .coursesearchbox label {
+        margin-left: 7px;
+    }
+    .userprofile dl.list dd {
+        margin-left: 0;
+    }
+}
+
+@media (max-width: 767px) {
+    .block-region .block.card {
+        border: 1px solid var(--#{$prefix}card-border-color);
+    }
+    #page-mod-quiz-mod #id_reviewoptionshdr .fitem {
+        float: none;
+        width: 100%;
+    }
+}
+
+@media (min-width: 576px) {
+    .userprofile {
+        .userprofilebox {
+            .profilepicture {
+                float: left;
+            }
+            .descriptionbox {
+                padding: 0 0 0 118px;
+            }
+        }
+        dl.list {
+            dt,
+            dd {
+                text-align: left;
+            }
+        }
+    }
+}
+
+@media (max-width: 575px) {
+    .userprofile {
+        .userprofilebox .profilepicture {
+            float: none;
+            width: 106px;
+            margin: 0 auto 10px;
+        }
+        dl.list {
+            dt,
+            dd {
+                text-align: center;
+            }
+        }
+    }
+    .profileeditor > .singlebutton {
+        margin-top: 10px;
+    }
+    #coursesearch .coursesearchbox label {
+        padding-top: 0;
+        margin-bottom: 7px;
+        display: block;
+    }
+}
+
+/* Forum page */
+.path-mod-forum {
+    .activity-header {
+        max-width: none;
+    }
+    .discussion-settings-menu .dropdown {
+        .dropdown-toggle {
+            color: $secondary;
+            &:focus {
+                background: none;
+            }
+        }
+        .dropdown-menu .dropdown-item a.btn {
+            color: $primary;
+            &:hover,
+            &:focus,
+            &:active {
+                color: $white;
+                background: $primary;
+            }
+        }
+    }
+    .forumheaderlist .discussion {
+        .topic,
+        .discussionsubscription,
+        .picture,
+        .author,
+        .replies,
+        .lastpost,
+        .topic.starter {
+            vertical-align: middle;
+        }
+    }
+    .forum-post-container .forumpost:before {
+        background-color: $primary;
+    }
+}
+/* End of Forum page */
+
+/* Activity Submission */
+.path-mod-assign {
+    .quickgradingform form .gradingtable table {
+        tbody tr td {
+            &.grade input.quickgrade {
+                border-style: solid;
+            }
+            .submissionstatussubmitted,
+            .submissiongraded,
+            .submissionstatus {
+                padding: 5px;
+            }
+        }
+    }
+    .modal .modal-body form textarea {
+        width: 100%;
+    }
+}
+/* End of Activity Submission */
+
+/* Grade report */
+#page-grade-grading-manage .actions .action {
+    height: auto;
+}
+.path-grade-report-singleview {
+    div.groupselector,
+    div.selectitems,
+    div.reporttable form div.singleview_buttons {
+        text-align: center;
+    }
+}
+.path-grade-report-user {
+    #graded_users_selector {
+        float: none;
+    }
+    .view_users_selector {
+        float: none;
+    }
+}
+/* .path-grade-report-grader .gradeparent {
+    overflow-x: auto;
+} */
+.pagelayout-report .no-overflow {
+    overflow: auto;
+}
+.path-mod-book #mod_book-chaptersnavigation {
+    margin: 0 -55px;
+}
+.path-mod-book #mod_book-chaptersnavigation .navitem .btn {
+    line-height: 20px;
+}
+
+.dir-rtl.path-grade-report-user #graded_users_selector {
+    float: none;
+}
+/* End of Grade report */
+
+/* Moodle Editor */
+.cb-toolbar-container {
+    .icon-no-margin,
+    .icon-no-margin.btn:not(:disabled):not(.disabled) {
+        color: $white;
+        background: $primary;
+        border-color: $primary;
+        box-shadow: none;
+        margin-right: 2px;
+    }
+}
+.cb-toolbar-container {
+    .icon-no-margin:hover,
+    .icon-no-margin.btn:not(:disabled):not(.disabled):hover,
+    .icon-no-margin:not(:disabled):not(.disabled):active:focus,
+    .icon-no-margin.btn-secondary:not(:disabled):not(.disabled).active,
+    .icon-no-margin.show > .btn-secondary.dropdown-toggle {
+        color: $white;
+        background: $secondary;
+        border-color: $secondary;
+        box-shadow: none;
+    }
+}
+.fp-toolbar,
+.fp-viewbar {
+    .btn {
+        color: $white;
+        line-height: 30px;
+        background: $primary;
+        border-color: $primary;
+        &:not(:disabled):not(.disabled) {
+            border-color: $primary;
+            background: $primary;
+            margin-right: 2px;
+            &.checked {
+                color: $white;
+                background: $secondary;
+                border-color: $secondary;
+                box-shadow: none;
+            }
+        }
+    }
+    .show > .btn-secondary.dropdown-toggle:focus {
+        color: $white;
+        border-color: $secondary;
+        background: $secondary;
+        box-shadow: none;
+    }
+}
+.fp-content-center form + div {
+    background: none;
+    border-top: 0;
+}
+
+.dir-rtl .fp-content-center form + div {
+    background: none;
+    border-top: 0;
+}
+/* End of Moodle Editor */
+
+
+/* Moodle Form */
+.mform {
+    label {
+        font-size: 16px;
+    }
+    legend a {
+        color: $grey;
+        &:hover {
+            color: $grey;
+        }
+    }
+    .form-inline .custom-select {
+        height: 40px;
+    }
+    .fcheckbox input {
+        vertical-align: bottom;
+    }
+    > .fitem {
+        margin-bottom: 24px;
+        .felement .fdate_selector .form-check {
+            margin-bottom: 0;
+        }
+    }
+    .fpassword .unmask label {
+        font: 14px Arial, Helvetica, sans-serif;
+        padding: 0 0 0 7px;
+    }
+    .fdescription.required {
+        font: 12px Arial, Helvetica, sans-serif;
+        color: $grey;
+        margin: 0;
+        text-align: right;
+    }
+    .fpassword .unmask {
+        margin-left: 12px;
+    }
+    fieldset.collapsible .ftoggler .fheader {
+        height: 34px;
+    }
+}
+.form-item {
+    margin-bottom: 24px;
+    .form-description {
+        padding-top: 0;
+    }
+    .form-setting .defaultsnext {
+        display: block;
+        select {
+            max-width: 220px;
+            width: 100%;
+        }
+        > .d-flex {
+            gap: 5px;
+        }
+    }
+}
+.editor_atto_menu .dropdown-menu > li > a {
+    display: block;
+}
+.editor_atto .editor_atto_toolbar .atto_group .dropdown-menu li a {
+    text-decoration: none;
+    padding: 5px;
+    margin: 0;
+    &:hover,
+    &focus {
+        color: $white;
+        background: $primary;
+    }
+}
+.customfield-category-list .categorieslist .categoryinstance .card-header .action-menu .action-menu-trigger {
+    .dropdown .dropdown-toggle {
+        color: $color_mine_shaft_approx;
+    }
+}
+
+/*Common RTL*/
+.dir-rtl {
+    .mform {
+        .fpassword .unmask {
+            margin-right: 12px;
+            label {
+                padding: 0 7px 0 0;
+            }
+        }
+        .fdescription.required {
+            margin: 0;
+            text-align: left;
+            margin-left: 0;
+        }
+        .fitem .felement {
+            margin-left: 0;
+        }
+    }
+    .form-item {
+        .form-setting,
+        .form-description {
+            margin-left: 0;
+        }
+    }
+    .form-horizontal .controls {
+        margin-left: 0;
+    }
+}
+
+@media (min-width: 768px) and (max-width: 991px) {
+    .form-item .form-label {
+        width: 140px;
+    }
+    .mform .fitem div.fitemtitle {
+        width: 140px;
+    }
+    .dir-rtl {
+        .form-label {
+            float: none;
+            label {
+                text-align: right;
+            }
+        }
+        .form-item {
+            .form-setting,
+            .form-description {
+                margin-right: 0;
+            }
+        }
+        .mform .fitem {
+            .felement,
+            .fdescription.required {
+                margin-right: 0;
+            }
+            div.fitemtitle {
+                float: none;
+            }
+        }
+        .userprofile dl.list dd {
+            margin-right: 0;
+        }
+        .form-horizontal .controls {
+            margin-right: 0;
+        }
+        .form-label .form-shortname {
+            text-align: right;
+        }
+    }
+}
+
+@media (max-width: 767px) {
+    .mform {
+        .form-inline .custom-select {
+            max-width: 500px;
+            width: 100%;
+        }
+        .fitem {
+            margin-bottom: 10px;
+        }
+    }
+    .dir-rtl {
+        .form-item .form-label {
+            float: none;
+            text-align: right;
+        }
+        .mform .fitem div.fitemtitle {
+            float: none;
+            text-align: right;
+        }
+    }
+}
+
+@media (min-width: 575px) and (max-width: 767px) {
+    .dir-rtl {
+        .form-item .form-label,
+        .mform .fitem div.fitemtitle {
+            text-align: right;
+            float: none;
+        }
+    }
+}
+
+@media (min-width: 576px) {
+    .dir-rtl {
+        .userprofile {
+            .userprofilebox {
+                .profilepicture {
+                    float: right;
+                }
+                .descriptionbox {
+                    padding: 0 118px 0 0;
+                }
+            }
+            dl.list {
+                dt,
+                dd {
+                    text-align: right;
+                }
+            }
+        }
+    }
+}
+
+@media (max-width: 575px) {
+    .dir-rtl .userprofile dl.list {
+        dt,
+        dd {
+            text-align: center;
+        }
+    }
+}
+
+/* End of Moodle Form */
+
+/* Breadcrumb */
+.breadcrumb {
+    background: none;
+    border-radius: 0;
+    display: block;
+    padding: 0;
+    > li {
+        color: $grey;
+        text-shadow: none;
+        border-top-left-radius: 2px;
+        border-bottom-left-radius: 2px;
+        background-color: $color_gallery_approx;
+        padding: 5px 15px;
+        margin-bottom: 20px;
+        float: left;
+        position: relative;
+        a {
+            color: $grey;
+            &:hover,
+            &:focus {
+                color: $primary;
+                text-decoration: none;
+            }
+        }
+        > .divider {
+            font-size: 10px;
+            color: $primary;
+        }
+    }
+    .breadcrumb-item {
+        &:last-child {
+            color: $white;
+            padding-left: 15px;
+            padding-right: 10px;
+            border-radius: 0;
+            background: $primary;
+            &:before {
+                display: none;
+            }
+            &:after {
+                content: '';
+                width: 0;
+                height: 0;
+                border-top: 18px solid transparent;
+                border-bottom: 16px solid transparent;
+                border-left: 20px solid $primary;
+                position: absolute;
+                right: -20px;
+                top: 0;
+            }
+        }
+        + .breadcrumb-item:before {
+            content: '\f105';
+            font-family: $font_0;
+            font-weight: $font_weight;
+            margin-right: 10px;
+        }
+    }
+}
+/* End of Breadcrumb */
+
+.simplesearchform {
+    form .coursesearchbox input[type="text"] {
+        max-width: none;
+        width: 50%;
+        display: inline-block;
+        vertical-align: middle;
+    }
+    .withclear + button {
+        color: $white;
+        background: $primary;
+    }
+    .btn-close {
+        line-height: 32px;
+        border: 0;
+    }
+    .btn-submit {
+        color: $white;
+        background-color: $primary;
+    }
+}
+
+// Boost pads the whole of #page.drawers by 3rem on each side (room for the drawer toggles), which also narrows the
+// footer inside it. Keep that space around the page content only, so the footer runs the full width.
+@include media-breakpoint-up(md) {
+    body:not(.pagelayout-frontpage) #page.drawers {
+        padding-left: 0;
+        padding-right: 0;
+        > .main-inner {
+            width: calc(100% - 6rem);
+        }
+    }
+}
+#page.drawers {
+    height: auto;
+    margin-top: 20px;
+    .drawer-right-toggle {
+        margin-right: 0;
+    }
+    div[role="main"] {
+        padding: 0;
+        div[data-content="forum-discussion"] {
+            > .d-flex {
+                align-items: center;
+            }
+            .forum-post-container {
+
+                margin-top: 20px;
+            }
+        }
+        > .skip-block-to {
+            height: auto;
+        }
+        form .settingsform > h2 {
+            margin-bottom: 30px;
+        }
+        .card-grid .theme-card .card-body button {
+            background: none;
+        }
+    }
+    .singleselect form label {
+        margin-right: 5px;
+        margin-bottom: 0;
+    }
+    .block_myoverview {
+        border: 1px solid var(--#{$prefix}card-border-color);
+    }
+}
+#adminsettings .settingsform fieldset .form-item {
+    .form-control[size] {
+        max-width: none;
+        padding-right: .75rem;
+    }
+}
+.pagelayout-frontpage #page.drawers {
+    padding: 0;
+    div[role="main"] > br {
+        display: none;
+    }
+}
+.theme-container:not(.path-mod-assign) #page.drawers .main-inner {
+    max-width: $modal-xl;
+    margin-top: 0;
+}
+.default-container {
+    &#page-admin-themeselector.path-admin #page {
+        padding: 0;
+        #page-footer {
+            margin: 0;
+        }
+    }
+    .secondary-navigation + #page-content #region-main {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+}
+.custom-container #page.drawers .main-inner {
+    max-width: $custom-container;
+    margin-left: auto;
+    margin-right: auto;
+}
+body:not(.pagelayout-frontpage) {
+    &.theme-container.limitedwidth #page.drawers {
+        .main-inner,
+        .secondary-navigation {
+            max-width: $modal-xl;
+            margin-left: auto;
+            margin-right: auto;
+        }
+    }
+    &.custom-container.limitedwidth #page.drawers {
+        .main-inner,
+        .secondary-navigation {
+            max-width: $custom-container;
+            margin-left: auto;
+            margin-right: auto;
+        }
+    }
+}
+.pagelayout-mydashboard #region-main {
+    padding: 0 15px;
+}
+.file-picker {
+    .fp-navbar {
+        border-color: $black_10;
+    }
+    .fp-content {
+        border-top-left-radius: 0;
+        border-top-right-radius: 0;
+    }
+}
+
+@media (min-width: 768px) {
+    .pagelayout-standard #page.drawers {
+        .footer-popover {
+            max-width: none;
+        }
+    }
+    body.limitedwidth #page.drawers {
+        .footer-popover,
+        .header-maxwidth {
+            max-width: none;
+        }
+    }
+    .pagelayout-mydashboard #region-main .add_block_button {
+        margin: 0 15px;
+    }
+}
+
+@media (max-width: 767px) {
+    .theme-container #page.drawers .main-inner {
+        padding: 0 15px;
+    }
+    #page.drawers .main-inner {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+}
+
+@media (max-width: 575px) {
+    .boxwidthnormal {
+        width: auto;
+    }
+    .filemanager {
+        max-width: 360px;
+    }
+    .filepicker {
+        max-width: 360px;
+    }
+    .file-picker {
+        max-width: 360px;
+    }
+    .editor_atto_wrap {
+        max-width: 360px;
+    }
+    #region-main > div[role="main"] .pull-left + .no-overflow {
+        width: 100%;
+        overflow: auto;
+    }
+    .singlebutton div {
+        margin-left: 0;
+    }
+    .singlebutton div input {
+        margin-left: 0;
+    }
+    .blog_entry .content {
+        margin-left: 0;
+        margin-right: 23px;
+    }
+    .page-context-header .page-header-headings h1 {
+        font-size: 20px;
+    }
+    .card-deck .card.courses-view-course-item {
+        width: 100%;
+        flex-basis: auto;
+    }
+}
+
+/* Theme setting */
+#page-admin-search {
+    #page-wrapper #page #region-main {
+        background: none;
+        border: 0;
+        .simplesearchform {
+            margin-top: 30px;
+            .input-group {
+                margin: 0 auto;
+            }
+            + hr {
+                display: none;
+            }
+        }
+    }
+    .tab-content .tab-pane {
+        h4,
+        a {
+            color: $color_charcoal;
+            text-decoration: none;
+            &:hover,
+            &:focus {
+                color: $secondary;
+            }
+        }
+        .list-unstyled li a {
+            color: $primary;
+            &:hover,
+            &:focus {
+                color: $secondary;
+            }
+        }
+    }
+}
+// Dark colour mode: the category links in the left column (AI, Competencies, Badges...) use the primary colour,
+// and secondary on hover, without the underline Boost adds to links in #region-main in dark mode.
+[data-bs-theme="dark"] #page-admin-search #region-main .tab-content .tab-pane h4 {
+    // Headings which are plain text (such as "Grades", "Report settings") rather than links.
+    color: $primary;
+    a {
+        color: $primary;
+        text-decoration: none;
+        &:hover,
+        &:focus {
+            color: $secondary;
+        }
+    }
+}
+
+@media (min-width: 992px) and (max-width: 1000px) {
+    #page-admin-search .moremenu .nav.nav-tabs > .nav-item:not(.dropdownmoremenu) .nav-link {
+        &.active:after,
+        &:hover:after {
+            left: 35%;
+        }
+    }
+}
+/* End of Theme setting */
+
+/* More Menu */
+.moremenu {
+    .nav.nav-tabs {
+        border-bottom: 0;
+        .nav-item {
+            &:last-child {
+                margin-right: 0;
+            }
+            .nav-link {
+                color: $primary;
+                text-align: center;
+                border-color: $wild_sand;
+                background-color: $wild_sand;
+                border-radius: 5px;
+                padding: 20px;
+                margin-right: 1px;
+                &:before {
+                    margin-right: 5px;
+                }
+                &:hover,
+                &:focus,
+                &:active,
+                &:focus:active,
+                &.active {
+                    color: $white;
+                    background-color: $primary;
+                }
+            }
+        }
+    }
+    .dropdownmoremenu > .dropdown-menu .dropdown-menu .dropdown-item {
+        color: $white;
+        background-color: $primary;
+        &:hover,
+        &:focus,
+        &[aria-current="true"]:focus-within,
+        &[aria-current="true"]:hover,
+        &.active:focus-within,
+        &.active:hover {
+            background: $primary;
+        }
+    }
+    .dropdown-item {
+        &:hover,
+        &:focus,
+        &[aria-current="true"]:focus-within,
+        &[aria-current="true"]:hover,
+        &.active:focus-within,
+        &.active:hover {
+            color: $secondary;
+            background: $wild_sand;
+        }
+    }
+}
+// Dark colour mode: the secondary navigation tabs use Boost's raised surface colour instead of the light $wild_sand.
+// Hover and the active tab keep the primary colour.
+// The tab items themselves (li.nav-item): the presets give them a light $wild_sand background.
+[data-bs-theme="dark"] .secondary-navigation .moremenu.navigation .nav-tabs .nav-item {
+    background: none;
+}
+// The "More" dropdown: the dark dropdown colour rather than the light $wild_sand it has in light mode.
+[data-bs-theme="dark"] .secondary-navigation .moremenu .nav-tabs .dropdownmoremenu .dropdown-menu {
+    background-color: var(--#{$prefix}dropdown-bg);
+}
+[data-bs-theme="dark"] .moremenu {
+    .nav.nav-tabs .nav-item .nav-link:not(:hover):not(:focus):not(:active):not(.active) {
+        color: $primary;
+        border-color: var(--#{$prefix}white);
+        background-color: var(--#{$prefix}white);
+    }
+    .dropdown-item {
+        &:hover,
+        &:focus,
+        &[aria-current="true"]:focus-within,
+        &[aria-current="true"]:hover,
+        &.active:focus-within,
+        &.active:hover {
+            background: var(--#{$prefix}tertiary-bg);
+        }
+    }
+}
+
+@media (min-width: 768px) {
+    .moremenu {
+        .nav.nav-tabs {
+            > .dropdownmoremenu .nav-item .nav-link {
+                padding: 10px 20px;
+                &:before {
+                    display: none;
+                }
+            }
+            .nav-item {
+                &:last-child .nav-link {
+                    border-right: $color_tranquil;
+                }
+            }
+            .nav-link {
+                &:hover,
+                &.active {
+                    color: $white;
+                    border-color: $primary;
+                    background: $primary;
+                }
+            }
+            > .dropdownmoremenu .dropdown-menu {
+                .nav-link,
+                .dropdown-item {
+                    padding: 10px 25px;
+                }
+            }
+            > .nav-item .nav-link {
+                &[href="#linkroot"]:before {
+                    content: '\f013';
+                }
+                &[href="#linkusers"]:before {
+                    content: '\f2c0';
+                }
+                &[href="#linkcourses"]:before {
+                    content: '\f02d';
+                }
+                &[href="#linkgrades"]:before {
+                    content: '\f132';
+                }
+                &[href="#linkmodules"]:before {
+                    content: '\f1b3';
+                }
+                &[href="#linkappearance"]:before {
+                    content: '\f200';
+                }
+                &[href="#linkserver"]:before {
+                    content: '\f1c0';
+                }
+                &[href="#linkreports"]:before {
+                    content: '\f0f6';
+                }
+                &[href="#linkdevelopment"]:before {
+                    content: '\f013';
+                }
+                &:before {
+                    content: '';
+                    font-family: $font_0;
+                    font-weight: $font_weight;
+                    font-size: 18px;
+                    display: block;
+                }
+            }
+        }
+    }
+}
+
+@media (max-width: 767px) {
+    .moremenu.navigation .nav.nav-tabs .nav-item .nav-link {
+        &:hover,
+        &:focus,
+        &.active {
+            color: $white;
+            border-color: $primary;
+            background-color: $primary;
+        }
+    }
+}
+/* End of More Menu */
+
+/* Pagination */
+.initialbar {
+    .letter {
+        color: $primary;
+        &.active {
+            color: $white;
+            background: $primary;
+            border-color: $primary;
+        }
+    }
+}
+.pagination .page-item {
+    .page-link {
+        color: $primary;
+        border: 1px solid $primary;
+        background-color: $white;
+        padding: 8px;
+        &:hover,
+        &:focus {
+            color: $white;
+            background-color: $primary;
+            box-shadow: none;
+        }
+    }
+    &.active .page-link {
+        color: $white;
+        background-color: $primary;
+        border-color: $primary;
+        &:hover {
+            color: $white;
+        }
+    }
+}
+.userlist .initialbar {
+    margin-bottom: 20px;
+}
+/* Pagination */
+
+/* Message */
+.message-app {
+    .list-group .list-group-item.list-group-item-action:hover {
+        background: $primary;
+        > .d-flex .d-flex .text-muted i.icon {
+            color: $white;
+        }
+    }
+    .simplesearchform .input-group-append i.icon {
+        color: $white;
+    }
+    .icon {
+        color: $primary;
+    }
+    .body-container .nav-pills .nav-link.active {
+        background-color: $primary;
+    }
+}
+#page-message-edit #region-main .mform {
+    fieldset {
+        margin-bottom: 40px;
+    }
+    legend {
+        margin-bottom: 30px;
+    }
+}
+.message {
+    .contactselector {
+        .paging {
+            margin: 10px 0 0;
+        }
+        #message_participants {
+            margin-top: 10px;
+            tr {
+                th {
+                    padding: 5px;
+                }
+                td {
+                    padding: 5px;
+                }
+            }
+        }
+    }
+    .messagearea {
+        float: none;
+        width: auto;
+        min-height: 50px;
+        border: 0;
+        .messagesend .messagesendbox {
+            box-sizing: border-box;
+        }
+    }
+}
+
+.dir-rtl {
+    .message .contactselector {
+        float: none;
+    }
+    .message-app {
+        .overview-section-toggle.collapsed .collapsed-icon-container {
+            height: 26px;
+            transform: rotate(180deg);
+        }
+        .header-container .border-bottom .dropdown .dropdown-menu {
+            right: auto;
+        }
+    }
+}
+
+@media (max-width: 767px) {
+    .drawer .message-app {
+        height: 93%;
+        .footer-container > div.position-relative {
+            padding: 0.5rem;
+        }
+    }
+}
+
+/* End of Message */
+
+/* Drawer */
+.drawer-left,
+.drawer-right {
+    box-shadow: 2px 5px 5px $black_20;
+}
+.drawer {
+    &#theme_boost-drawers-blocks:focus-within {
+        position: fixed;
+    }
+    .drawerheader {
+        // Moodle 5.3 renders the close button inside .draweractions, where Boost gives it a grey background.
+        .draweractions .btn.drawertoggle,
+        .drawertoggle {
+            height: auto;
+            color: $white;
+            background: $primary;
+            padding: 5px;
+            display: flex;
+            &:hover,
+            &:focus {
+                color: $white;
+                background: $secondary;
+            }
+            > span img.icon {
+                margin-top: -5px;
+                filter: brightness(0) invert(1);
+            }
+        }
+        .draweractions .dropdown .btn-icon {
+            height: 45px;
+        }
+    }
+    .drawercontent .courseindex {
+        .courseindex-item:hover,
+        .courseindex-item:hover a {
+            color: $white;
+            background: $primary;
+            .courseindex-link:hover,
+            .courseindex-link:hover span {
+                color: $white;
+            }
+        }
+        .courseindex-section {
+            .courseindex-item:hover {
+                background: $primary;
+                border-color: $primary;
+            }
+            .courseindex-sectioncontent .courseindex-item.pageitem {
+                background-color: $primary;
+            }
+        }
+    }
+}
+
+@media (max-width: 991px) {
+    .drawer-left,
+    .drawer-right {
+        margin-top: 60px;
+    }
+}
+
+@media (max-width: 767px) {
+    [data-region=right-hand-drawer].drawer {
+        top: 60px;
+    }
+}
+
+// Moodle 5.3 anchors the course index and block drawers beside the main content
+// on standard and limited-width pages. Keep Academi's drawers fixed to the screen edges,
+// hidden off-screen when closed, as in Moodle 5.2.
+@mixin academi-edge-drawers() {
+    .drawer.drawer-left {
+        right: auto;
+        left: calc(-#{$drawer-left-width} + -10px);
+        width: $drawer-left-width;
+        overflow: visible;
+        @include transition(left 0.2s ease, visibility 0.2s ease);
+        &.show {
+            border-bottom-right-radius: .5rem;
+            right: auto;
+            left: 0;
+        }
+    }
+    .drawer.drawer-right {
+        left: auto;
+        right: calc(-#{$drawer-right-width} + -10px);
+        -webkit-clip-path: none;
+        clip-path: none;
+        @include transition(right 0.2s ease, visibility 0.2s ease, transform 0.5s ease);
+        &.show {
+            border-bottom-left-radius: .5rem;
+            left: auto;
+            right: 0;
+        }
+    }
+    .drawer-toggles {
+        .drawer-left-toggle {
+            right: auto;
+            left: 0;
+        }
+        .drawer-right-toggle {
+            left: auto;
+            right: 0;
+        }
+    }
+}
+
+@include media-breakpoint-up(lg) {
+    .pagelayout-standard,
+    body.limitedwidth {
+        .drawer.drawer-left,
+        .drawer.drawer-right {
+            z-index: $zindex-sticky - 5;
+            // The drawer is as tall as its content, up to the bottom of the screen, stopping above the sticky footer
+            // (such as the activity Previous / Next bar) when there is one. Longer content scrolls inside the drawer.
+            --academi-drawer-offset: #{$navbar-height};
+            top: var(--academi-drawer-offset);
+            height: auto;
+            max-height: calc(100vh - var(--academi-drawer-offset) - var(--sticky-footer-total-height, 0px));
+            padding-bottom: 0;
+            border-radius: 0;
+            .drawerheader {
+                padding-top: 0;
+                box-shadow: 2px 5px 5px $black_20;
+                .drawerheadertop {
+                    height: $navbar-height;
+                    padding-bottom: 0;
+                }
+            }
+            .drawercontent {
+                flex-basis: auto;
+                min-height: 0;
+                overflow-y: auto;
+            }
+        }
+        // Theme-based header: start below .header-main, and below the navbar once it has scrolled away.
+        // --academi-drawer-top is kept up to date by theme_academi/theme.
+        &.theme-based-header .drawer.drawer-left,
+        &.theme-based-header .drawer.drawer-right {
+            --academi-drawer-offset: var(--academi-drawer-top, #{$navbar-height});
+        }
+        #page.drawers .main-inner {
+            margin-top: 1.5rem;
+        }
+        .drawer-toggles .drawer-toggler {
+            top: calc(#{$navbar-height} + 1rem);
+        }
+        // Move the footer buttons clear of the right drawer.
+        #page.drawers.show-drawer-right {
+            .popover-process-monitor,
+            .btn-footer-popover,
+            .btn-footer-communication {
+                right: calc(#{$drawer-right-width} + 2rem);
+            }
+        }
+        &:has(#page.drawers.show-drawer-right) .maintenancewarning {
+            right: calc(#{$drawer-right-width} + 5rem);
+        }
+
+        @include academi-edge-drawers();
+        &:has(#page.drawers.show-drawer-left):not(:has(#page.drawers.show-drawer-right)),
+        &:has(#page.drawers.show-drawer-right):not(:has(#page.drawers.show-drawer-left)),
+        &:has(#page.drawers.show-drawer-left.show-drawer-right) {
+            @include academi-edge-drawers();
+        }
+    }
+
+    // With the theme-based header, .header-main scrolls with the page below the fixed navbar
+    // and its height depends on the logo. Start the drawer toggles below it, then keep them
+    // below the navbar once it has scrolled away.
+    body.theme-based-header #page.drawers {
+        .drawer-toggles {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 3;
+            align-items: flex-start;
+            padding-top: 1rem;
+            pointer-events: none;
+            .drawer-toggler {
+                position: sticky;
+                top: calc(#{$navbar-height} + 1rem);
+                pointer-events: auto;
+            }
+            .drawer-right-toggle {
+                margin-left: auto;
+            }
+        }
+        // #page moves aside by the drawer width when a drawer opens, and slides back when it closes.
+        // Offset the toggles by the same amount, with the same transition, so they stay at the screen
+        // edges throughout and their tooltips are not left behind where the toggle started.
+        .drawer-toggles {
+            @include transition(left 0.2s, right 0.2s);
+        }
+        &.show-drawer-left .drawer-toggles {
+            left: -$drawer-left-width;
+        }
+        &.show-drawer-right .drawer-toggles {
+            right: -$drawer-right-width;
+        }
+    }
+}
+/* End of Drawer */
+
+/* Summarise */
+.ai-course-summarise-controls button.btn.btn-outline-secondary {
+    &:hover {
+        color: $white;
+        background: $gray-600;
+    }
+    &:focus {
+        color: $white;
+        background: $gray-600;
+        .ai-course-summarise-sparkles-icon {
+            display: none;
+            &.white {
+                display: inline-block;
+            }
+        }
+    }
+}
+/* End of Summarise */
+
+.data-registry .context-tree .nav-link {
+    padding: 0 5px;
+}
+.modal .btn-close {
+    &:hover,
+    &:focus,
+    &:active {
+        background-color: transparent;
+    }
+}
+#id_contextlevelnamecontainer .fitem .felement .fitem .btn-secondary i.icon {
+    margin-right: 0;
+
+}
+.tour-actions ul li a {
+    i.icon,
+    div {
+        color: $primary;
+    }
+}
+.embedded-main .btn-toolbar .btn-group .btn {
+    background: $white;
+    &:hover {
+        background-color: $wild_sand;
+    }
+}
+
+// Dark colour mode (Moodle 5.3): cards use Boost's raised surface colour, as Boost's own $card-bg does.
+[data-bs-theme="dark"] .card {
+    --#{$prefix}card-bg: var(--#{$prefix}white);
+    background-color: var(--#{$prefix}white);
+}
+
+// Dark colour mode: pagination buttons, which are white in light mode.
+[data-bs-theme="dark"] .pagination .page-item:not(.active) .page-link:not(:hover):not(:focus) {
+    background-color: var(--#{$prefix}body-bg);
+}
+
+// Dark colour mode: Boost's right drawer uses the page colour, and the drawers' black shadow does not show on a
+// dark page. Use the recessed surface colour and a visible edge so the drawers stand out from the page.
+[data-bs-theme="dark"] {
+    .drawer.drawer-left,
+    .drawer.drawer-right {
+        background-color: var(--#{$prefix}gray-200);
+        box-shadow: none;
+    }
+    .drawer.drawer-left {
+        border-right: 1px solid var(--#{$prefix}border-color);
+    }
+    .drawer.drawer-right {
+        border-left: 1px solid var(--#{$prefix}border-color);
+    }
+}
+
+/* TinyMCE editor */
+// The TinyMCE "oxide" skins hard-code a blue accent (#006ce7, #a6ccf7). Use the theme's primary colour instead.
+// The skin's CSS loads after the theme's, so "body" is added to each selector to outrank the skin's own rule.
+body .tox {
+    // Variables the skin reads for its buttons, checkboxes and keyboard focus rings.
+    --tox-private-color-tint: #{$primary};
+    --tox-private-keyboard-focus-outline-color: #{$primary};
+    --tox-private-checkbox-selected-color: #{$primary};
+    --tox-private-button-primary-background-color: #{$primary};
+    --tox-private-button-primary-border-color: #{$primary};
+    --tox-private-button-primary-hover-background-color: #{$secondary};
+    --tox-private-button-primary-hover-border-color: #{$secondary};
+    --tox-private-button-primary-focus-background-color: #{$secondary};
+    --tox-private-button-primary-focus-border-color: #{$secondary};
+    --tox-private-button-primary-active-background-color: #{$secondary};
+    --tox-private-button-primary-active-border-color: #{$secondary};
+    --tox-private-button-primary-enabled-background-color: #{$primary};
+    --tox-private-button-primary-enabled-border-color: #{$primary};
+    --tox-private-button-primary-disabled-background-color: #{$primary};
+    --tox-private-button-primary-disabled-border-color: #{$primary};
+
+    // Selected item in the menus (Edit, Insert, Tools...) and dropdowns, as in Moodle's own dropdown menus.
+    .tox-collection--list .tox-collection__item--active:not(.tox-collection__item--state-disabled) {
+        color: $dropdown-link-active-color;
+        background-color: $dropdown-link-active-bg;
+    }
+    // Open menu in the menubar, and toolbar buttons which are switched on.
+    .tox-mbtn--active,
+    .tox-mbtn:not(:disabled).tox-mbtn--active:focus,
+    .tox-tbtn--enabled,
+    .tox-tbtn--enabled:focus,
+    .tox-tbtn--enabled:hover,
+    .tox-collection--grid .tox-collection__item--enabled:not(.tox-collection__item--state-disabled),
+    .tox-collection--toolbar .tox-collection__item--enabled:not(.tox-collection__item--state-disabled) {
+        color: $body-color;
+        background: $primary-bg-subtle;
+    }
+    // Keyboard focus rings.
+    .tox-mbtn:focus:not(:disabled)::after,
+    .tox-tbtn:focus::after {
+        box-shadow: 0 0 0 $input-btn-focus-width $component-active-bg;
+    }
+    .tox-collection--grid .tox-collection__item--active:not(.tox-collection__item--state-disabled):focus::after {
+        box-shadow: 0 0 0 $input-btn-focus-width $component-active-bg inset;
+    }
+    .tox-collection--toolbar .tox-collection__item--active:not(.tox-collection__item--state-disabled):focus::after {
+        box-shadow: 0 0 0 $input-btn-focus-width $component-active-bg;
+    }
+    // Border shown around the editing area while it has focus.
+    .tox-edit-area::before {
+        border-color: $input-focus-border-color;
+    }
+    // Text fields and selects inside the editor's dialogs.
+    .tox-custom-editor:focus-within,
+    .tox-focusable-wrapper:focus,
+    .tox-listboxfield .tox-listbox--select:focus,
+    .tox-textarea-wrap:focus-within,
+    .tox-textarea:focus,
+    .tox-textfield:focus,
+    .tox-toolbar-textfield:focus,
+    .tox-selectfield select:focus {
+        border-color: $input-focus-border-color;
+        box-shadow: $input-focus-box-shadow;
+    }
+    .tox-insert-table-picker .tox-insert-table-picker__selected {
+        background-color: $component-active-bg;
+    }
+    .tox-naked-btn {
+        color: $primary;
+    }
+}
+// Dark colour mode.
+[data-bs-theme="dark"] body .tox {
+    // Open menu, pressed toolbar buttons and toolbar buttons which are switched on (such as the "..." button
+    // while the additional toolbar items are revealed): the theme's primary colour instead of the dark skin's blue.
+    .tox-mbtn--active,
+    .tox-mbtn:not(:disabled).tox-mbtn--active:focus,
+    .tox-tbtn:active,
+    .tox-tbtn--active,
+    .tox-tbtn--enabled,
+    .tox-tbtn--enabled:focus,
+    .tox-tbtn--enabled:hover,
+    .tox-collection--grid .tox-collection__item--enabled:not(.tox-collection__item--state-disabled),
+    .tox-collection--toolbar .tox-collection__item--enabled:not(.tox-collection__item--state-disabled) {
+        color: $component-active-color;
+        background: $component-active-bg;
+    }
+    // Format > Paragraph styles: TinyMCE previews each style with the content's computed styles, inline,
+    // including the dark content background. Drop that background so the options sit on the menu colour.
+    .tox-collection__item-label > * {
+        background-color: transparent !important; // stylelint-disable-line declaration-no-important
+    }
+}
+/* End of TinyMCE editor */
+
+// Dark colour mode: the folder path ("Files") in the file manager and file picker.
+[data-bs-theme="dark"] .fp-pathbar a.fp-path-folder-name {
+    color: $white;
+}
+// Dark colour mode: file manager icons in white.
+[data-bs-theme="dark"] {
+    // Drag and drop arrow (a font icon, which Boost colours $gray-500).
+    .dndupload-arrow {
+        color: $white;
+    }
+    // Folder icon before the path ("Files"), a black background image.
+    .fp-pathbar .fp-path-folder,
+    // Folder icons in the file area. Only folder icons are filtered, so uploaded image thumbnails keep their colours.
+    .filemanager img[src*="folder"],
+    .file-picker img[src*="folder"] {
+        filter: brightness(0) invert(1);
+    }
+}
+
+/* Form controls */
+// accent-color is the only CSS hook browsers offer for the native parts of form controls (checkboxes, radios,
+// range sliders, and in some browsers the highlighted option of an open select list).
+:root {
+    accent-color: $component-active-bg;
+}
+.form-select:focus,
+.custom-select:focus,
+select.form-control:focus {
+    border-color: $form-select-focus-border-color;
+    box-shadow: $form-select-focus-box-shadow;
+}
+/* End of Form controls */
+
+/* Gradebook */
+// Action menu (...) buttons in the grader report cells and column headers: no border.
+// Overrides the generic .btn:not(:disabled):not(.disabled) border colour.
+.btn.btn-icon.cellmenubtn:not(:disabled) {
+    border-color: transparent;
+}
+// Dark colour mode, Gradebook setup: the category expand/collapse arrow and the activity icons,
+// which are black monochrome icons, in white.
+[data-bs-theme="dark"] .setup-grades {
+    img.icon.itemicon {
+        filter: brightness(0) invert(1);
+    }
+}
+// Boost colours the expand/collapse arrow ($gray-900) with this long selector, so it is repeated in full to outrank it.
+[data-bs-theme="dark"] .path-grade-edit-tree .gradetree-wrapper .setup-grades.table tr.category td.column-name div a.toggle-category i {
+    color: $white;
+}
+/* End of Gradebook */
+
+/* LTI External tools */
+// Dark colour mode: mod_lti's styles.css gives the course tools table rows a white (#fff) background on hover.
+// Use a light tint of white instead (Bootstrap's table hover tint), which leaves the row content unchanged.
+[data-bs-theme="dark"] #page-mod-lti-coursetools {
+    table.table tbody tr:hover,
+    table.table-striped tbody tr:hover {
+        background: rgba(var(--#{$prefix}emphasis-color-rgb), $table-hover-bg-factor);
+    }
+}
+/* End of LTI External tools */
+
+/* File types (Site administration > Server > File types) */
+// Dark colour mode: the file type icons are images, which colour cannot change, so they are filtered to white.
+[data-bs-theme="dark"] #page-admin-tool-filetypes-index .generaltable td.icon-size-5 img.icon {
+    filter: brightness(0) invert(1);
+}
+/* End of File types */
+
+/* Content bank */
+// Dark colour mode: the content type thumbnails are black monochrome icons set as a background image,
+// which colour cannot change, so they are filtered to white.
+[data-bs-theme="dark"] .content-bank-container .cb-thumbnail {
+    filter: brightness(0) invert(1);
+}
+/* End of Content bank */
+
+/* Report builder */
+// Dark colour mode: the filters dropdown's scroll fades (top and bottom) and scrollbar track are drawn in $white by
+// Boost's scroll-shadow() and thin-scrolls() mixins. Redraw them in the dark dropdown colour.
+[data-bs-theme="dark"] .reportbuilder-filters-sidebar {
+    @include scroll-shadow($dark-surface-page);
+    @include thin-scrolls($dark-surface-page);
+}
+/* End of Report builder */
