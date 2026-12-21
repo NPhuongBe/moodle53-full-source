@@ -7,7 +7,7 @@ $string['manage'] = 'Manage required course materials';
 $string['capability/local:deptdashboard:view'] = 'View reports in assigned department categories';
 $string['capability/local:deptdashboard:viewall'] = 'View institution-wide reports';
 $string['capability/local:deptdashboard:manage'] = 'Manage required course material checklists';
-$string['departmentheadrole'] = 'Department head';
+$string['departmentheadrole'] = 'Head of Department';
 $string['departmentheadroledescription'] = 'View reports only in department categories where an administrator assigns this role. No site administration or course editing rights.';
 $string['choosecategory'] = 'Department';
 $string['allinstitution'] = 'All departments';
@@ -15,6 +15,11 @@ $string['allyear'] = 'Full academic year (all semesters)';
 $string['academicyear'] = 'Academic year';
 $string['chooseyear'] = 'Choose academic year';
 $string['semester'] = 'Semester (optional, date range)';
+$string['cohort'] = 'Cohort (optional)';
+$string['allcohorts'] = 'All cohorts';
+$string['batchloading'] = 'Aggregating the report by cohort…';
+$string['batchfailed'] = 'The report could not be aggregated. Please try again.';
+$string['batchretry'] = 'Retry';
 $string['choosesemester'] = 'Choose semester';
 $string['chooseyearsemester'] = 'Choose an academic year to view its courses and totals; optionally select a semester to narrow the report.';
 $string['filterpending'] = 'Filters changed. Select Filter to refresh the report.';
@@ -84,3 +89,11 @@ $string['showingcourses'] = 'Showing courses {$a->from}–{$a->to} of {$a->total
 $string['previouspage'] = 'Previous page';
 $string['nextpage'] = 'Next page';
 $string['pageof'] = 'Page {$a->page}/{$a->total}';
+
+$string['teachingaction_moved'] = 'moved';
+
+$string['teachingaction_imported'] = 'imported';
+
+$string['teachingaction_restored'] = 'restored';
+
+$string['teachingaction_copied'] = 'copied';

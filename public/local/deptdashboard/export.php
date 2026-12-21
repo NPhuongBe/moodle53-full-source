@@ -10,15 +10,12 @@ if (!dashboard::can_access_dashboard()) {
 $categoryid = required_param('categoryid', PARAM_INT);
 $yearid = required_param('yearid', PARAM_INT);
 $semesterid = optional_param('semesterid', 0, PARAM_INT);
+$cohortkey = optional_param('cohortkey', '', PARAM_ALPHANUMEXT);
 $type = optional_param('type', '', PARAM_ALPHA);
 if (!in_array($type, ['teacher', 'student'], true)) {
     throw new moodle_exception('invalidparameter');
 }
 
-$rows = dashboard::activity_export_rows($categoryid, $yearid, $semesterid, $type);
-require_once($CFG->libdir . '/csvlib.class.php');
-$writer = new csv_export_writer('semicolon', '"', 'text/csv; charset=utf-8', true);
-$activitylabel = get_string($type === 'teacher' ? 'teacheractivity' : 'studentactivity', 'local_deptdashboard');
 $categories = dashboard::department_categories();
 if ($categoryid === 0 && dashboard::can_view_all()) {
     $category = (object)['id' => 0, 'name' => get_string('allinstitution', 'local_deptdashboard')];
@@ -27,6 +24,15 @@ if ($categoryid === 0 && dashboard::can_view_all()) {
 } else {
     throw new moodle_exception('nopermissions', 'error', '', 'export department activity');
 }
+$catalog = dashboard::filter_catalog();
+$cohorts = $catalog[$categoryid]['cohorts'][$yearid] ?? [];
+if ($cohortkey !== '' && !isset($cohorts[$cohortkey])) {
+    throw new moodle_exception('invalidparameter');
+}
+$rows = dashboard::activity_export_rows($categoryid, $yearid, $semesterid, $type, $cohortkey);
+require_once($CFG->libdir . '/csvlib.class.php');
+$writer = new csv_export_writer('semicolon', '"', 'text/csv; charset=utf-8', true);
+$activitylabel = get_string($type === 'teacher' ? 'teacheractivity' : 'studentactivity', 'local_deptdashboard');
 $years = dashboard::academic_years($categoryid);
 if (!isset($years[$yearid])) {
     throw new moodle_exception('invalidparameter');
@@ -36,6 +42,9 @@ if ($semesterid && !isset($semesters[$semesterid])) {
     throw new moodle_exception('invalidparameter');
 }
 $periodname = $semesterid ? $semesters[$semesterid]->name : $years[$yearid]->name;
+if ($cohortkey !== '') {
+    $periodname .= '_' . ($cohorts[$cohortkey] ?? $cohortkey);
+}
 $writer->set_filename('hoat_dong_' . $type . '_' . $category->name . '_' . $periodname);
 $writer->add_data([
     get_string('fullname_label', 'local_deptdashboard'),

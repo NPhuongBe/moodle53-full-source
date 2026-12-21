@@ -18,8 +18,8 @@ function xmldb_block_deptdashboard_install(): void {
     $page = new moodle_page();
     $systemcontext = context_system::instance();
     $page->set_context($systemcontext);
-    $page->blocks->add_region(BLOCK_POS_RIGHT);
-    $page->blocks->add_block('deptdashboard', BLOCK_POS_RIGHT, 0, false, 'my-index', $subpagepattern);
+    $page->blocks->add_region('content');
+    $page->blocks->add_block('deptdashboard', 'content', 0, false, 'my-index', $subpagepattern);
 
     // Add it to dashboards already personalised by users, as core dashboard blocks do.
     $sql = "SELECT parentcontextid, subpagepattern
@@ -46,7 +46,7 @@ function xmldb_block_deptdashboard_install(): void {
             'showinsubcontexts' => false,
             'pagetypepattern' => 'my-index',
             'subpagepattern' => $record->subpagepattern,
-            'defaultregion' => BLOCK_POS_RIGHT,
+            'defaultregion' => 'content',
             'defaultweight' => 0,
             'configdata' => '',
             'timecreated' => $now,

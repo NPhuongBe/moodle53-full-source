@@ -23,5 +23,10 @@ function xmldb_block_deptdashboard_upgrade(int $oldversion): bool {
         upgrade_block_savepoint(true, 2026121300, 'deptdashboard');
     }
 
+    if ($oldversion < 2026121600) {
+        // Role assignment observers are registered from db/events.php.
+        upgrade_block_savepoint(true, 2026121600, 'deptdashboard');
+    }
+
     return true;
 }

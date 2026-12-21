@@ -1,13 +1,13 @@
 <?php
 $string['pluginname'] = 'Bảng quản lý lớp học phần theo bộ môn';
-$string['dashboard'] = 'Quản lý lớp học phần';
+$string['dashboard'] = 'Quản lý lớp học phần theo bộ môn';
 $string['view'] = 'Xem bảng quản lý lớp học phần';
 $string['viewall'] = 'Xem thống kê và lớp học phần toàn trường';
 $string['manage'] = 'Quản lý tài liệu bắt buộc của lớp học phần';
 $string['capability/local:deptdashboard:view'] = 'Xem báo cáo trong danh mục bộ môn được giao';
 $string['capability/local:deptdashboard:viewall'] = 'Xem báo cáo toàn trường';
 $string['capability/local:deptdashboard:manage'] = 'Quản lý checklist tài liệu của lớp học phần';
-$string['departmentheadrole'] = 'Trưởng bộ môn';
+$string['departmentheadrole'] = 'Head of Department';
 $string['departmentheadroledescription'] = 'Chỉ xem báo cáo tại danh mục bộ môn được quản trị viên giao quyền. Không có quyền quản trị hoặc chỉnh sửa lớp học phần.';
 $string['choosecategory'] = 'Chọn bộ môn';
 $string['allinstitution'] = 'Toàn trường';
@@ -15,6 +15,11 @@ $string['allyear'] = 'Cả năm học (tất cả học kỳ)';
 $string['academicyear'] = 'Năm học';
 $string['chooseyear'] = 'Chọn năm học';
 $string['semester'] = 'Học kỳ (tùy chọn, kèm thời gian)';
+$string['cohort'] = 'Khóa (tùy chọn)';
+$string['allcohorts'] = 'Tất cả các khóa';
+$string['batchloading'] = 'Đang tổng hợp báo cáo theo từng khóa…';
+$string['batchfailed'] = 'Chưa tổng hợp được báo cáo. Vui lòng thử lại.';
+$string['batchretry'] = 'Thử lại';
 $string['choosesemester'] = 'Chọn học kỳ';
 $string['chooseyearsemester'] = 'Chọn năm học để xem các lớp và số liệu trong năm; có thể chọn thêm học kỳ để thu hẹp báo cáo.';
 $string['filterpending'] = 'Bạn đã đổi bộ lọc; bấm Lọc để cập nhật báo cáo.';
@@ -88,3 +93,11 @@ $string['showingcourses'] = 'Đang hiển thị lớp {$a->from}–{$a->to} tron
 $string['previouspage'] = 'Trang trước';
 $string['nextpage'] = 'Trang tiếp';
 $string['pageof'] = 'Trang {$a->page}/{$a->total}';
+
+$string['teachingaction_moved'] = 'di chuyển';
+
+$string['teachingaction_imported'] = 'nhập';
+
+$string['teachingaction_restored'] = 'khôi phục';
+
+$string['teachingaction_copied'] = 'sao chép';

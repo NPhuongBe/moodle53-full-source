@@ -22,7 +22,7 @@ class dashboard {
         foreach ($allcategories as $category) {
             $parent = $allcategories[$category->parent] ?? null;
             if ($parent && self::is_cohort_category($parent->name) &&
-                    has_capability('local/deptdashboard:view', \context_coursecat::instance((int)$category->id))) {
+                    self::can_view_department_category($category)) {
                 return true;
             }
         }
@@ -31,8 +31,44 @@ class dashboard {
 
     /** Whether the current account is allowed to view a concrete department category. */
     private static function can_view_department_category(object $category): bool {
-        return self::can_view_all() || has_capability('local/deptdashboard:view',
-            \context_coursecat::instance((int)$category->id));
+        return self::can_view_all() || self::has_department_role_in_category((int)$category->id) || group_scope::can_view($category->name);
+    }
+
+    /** Check a department head role assigned directly to this department category. */
+    private static function has_department_role_in_category(int $categoryid): bool {
+        $assignedcategories = self::department_role_category_ids();
+        return isset($assignedcategories[$categoryid]);
+    }
+
+    /** Load a user's direct department-head category assignments once per request. */
+    private static function department_role_category_ids(): array {
+        global $DB, $USER;
+        static $cache = null;
+
+        if ($cache !== null) {
+            return $cache;
+        }
+        $roleid = $DB->get_field('role', 'id', ['shortname' => 'deptdashboardhead']);
+        if (!$roleid || empty($USER->id)) {
+            $cache = [];
+            return $cache;
+        }
+        $sql = "SELECT ctx.instanceid AS categoryid
+                  FROM {role_assignments} ra
+                  JOIN {context} ctx ON ctx.id = ra.contextid
+                 WHERE ra.roleid = :roleid
+                   AND ra.userid = :userid
+                   AND ctx.contextlevel = :contextlevel";
+        $records = $DB->get_records_sql($sql, [
+            'roleid' => (int)$roleid,
+            'userid' => (int)$USER->id,
+            'contextlevel' => CONTEXT_COURSECAT,
+        ]);
+        $cache = [];
+        foreach ($records as $record) {
+            $cache[(int)$record->categoryid] = true;
+        }
+        return $cache;
     }
 
     /** Required evidence types shown in the course checklist. */
@@ -50,8 +86,7 @@ class dashboard {
                 continue;
             }
             $key = self::normalise_department($category->name);
-            $permitted = self::can_view_all() || has_capability('local/deptdashboard:view',
-                \context_coursecat::instance((int)$category->id));
+            $permitted = self::can_view_department_category($category);
             if ($key !== '' && $permitted && !isset($departments[$key])) {
                 $departments[$key] = $category;
             }
@@ -87,8 +122,10 @@ class dashboard {
             $departmentkey = self::normalise_department($department->name);
             $departmentyears = [];
             $departmentsemesters = [];
+            $departmentcohorts = [];
             foreach ($yearnodes as $year) {
                 $semesters = [];
+                $cohorts = [];
                 foreach ($all as $root) {
                     $parent = $all[$root->parent] ?? null;
                     if (!$parent || !self::is_cohort_category($parent->name) ||
@@ -96,6 +133,10 @@ class dashboard {
                             !self::can_view_department_category($root) ||
                             !self::is_category_descendant_path($root->path, $year->path)) {
                         continue;
+                    }
+                    $cohortkey = self::cohort_key($parent->name);
+                    if ($cohortkey !== '') {
+                        $cohorts[$cohortkey] = $parent->name;
                     }
                     foreach (array_filter(explode('/', $root->path)) as $ancestorid) {
                         $ancestor = $all[(int)$ancestorid] ?? null;
@@ -109,18 +150,29 @@ class dashboard {
                     uasort($semesters, static function($a, $b): int { return strnatcasecmp($a->name, $b->name); });
                     $departmentyears[$year->id] = $year;
                     $departmentsemesters[$year->id] = $semesters;
+                    uksort($cohorts, 'strnatcasecmp');
+                    $departmentcohorts[$year->id] = $cohorts;
                 }
             }
             uasort($departmentyears, static function($a, $b): int { return strnatcasecmp($a->name, $b->name); });
-            $catalog[$departmentid] = ['years' => $departmentyears, 'semesters' => $departmentsemesters];
+            $catalog[$departmentid] = ['years' => $departmentyears, 'semesters' => $departmentsemesters,
+                'cohorts' => $departmentcohorts];
         }
         if (self::can_view_all()) {
             $years = self::academic_years(0);
             $semesters = [];
+            $cohorts = [];
             foreach ($years as $yearid => $year) {
                 $semesters[$yearid] = self::semesters(0, (int)$yearid);
+                $cohorts[$yearid] = [];
+                foreach ($departments as $departmentid => $department) {
+                    foreach ($catalog[$departmentid]['cohorts'][$yearid] ?? [] as $key => $name) {
+                        $cohorts[$yearid][$key] = $name;
+                    }
+                }
+                uksort($cohorts[$yearid], 'strnatcasecmp');
             }
-            $catalog = [0 => ['years' => $years, 'semesters' => $semesters]] + $catalog;
+            $catalog = [0 => ['years' => $years, 'semesters' => $semesters, 'cohorts' => $cohorts]] + $catalog;
         }
         return $catalog;
     }
@@ -224,6 +276,14 @@ class dashboard {
         return (bool)preg_match('/^(?:kh[oó]a\s*\d{2,4}|k\d{2,4})$/u', $name);
     }
 
+    /** Return a stable filter key for cohort labels such as "Khóa 68" and "K68". */
+    private static function cohort_key(string $name): string {
+        if (preg_match('/^(?:kh[oó]a\s*|k)(\d{2,4})$/iu', trim($name), $matches)) {
+            return 'k' . $matches[1];
+        }
+        return '';
+    }
+
     /** Return normalized department names available to this user's dashboard. */
     private static function department_keys(): array {
         $keys = [];
@@ -237,7 +297,7 @@ class dashboard {
     }
 
     /** Resolve a department or institution selection to course categories for one year and optional semester. */
-    private static function department_scope(int $categoryid, int $yearid, int $semesterid): array {
+    private static function department_scope(int $categoryid, int $yearid, int $semesterid, string $cohortkey = ''): array {
         $departments = self::department_categories();
         if ($categoryid === 0 && self::can_view_all()) {
             $selected = (object)['id' => 0, 'name' => get_string('allinstitution', 'local_deptdashboard')];
@@ -259,6 +319,7 @@ class dashboard {
         foreach ($allcategories as $category) {
             $parent = $allcategories[$category->parent] ?? null;
             if ($parent && self::is_cohort_category($parent->name) &&
+                    ($cohortkey === '' || self::cohort_key($parent->name) === $cohortkey) &&
                     isset($departmentkeys[self::normalise_department($category->name)]) &&
                     self::can_view_department_category($category) &&
                     self::is_category_descendant_path($category->path, $scopepath)) {
@@ -277,13 +338,164 @@ class dashboard {
         return [$selected, array_values(array_unique($categoryids)), $departmentkeys];
     }
 
+    /** Use a staged report for multiple cohorts so each request stays within the FastCGI limit. */
+    public static function report_for_view(int $categoryid, int $yearid, int $semesterid, string $cohortkey,
+            int $page, int $perpage, array $cohortkeys): array {
+        global $SESSION;
+        if (!$yearid || $cohortkey !== '' || count($cohortkeys) < 2) {
+            return self::report($categoryid, $yearid, $semesterid, $cohortkey, $page, $perpage);
+        }
+        [$selected, $scopeids] = self::department_scope($categoryid, $yearid, $semesterid);
+        $key = self::batch_key($categoryid, $yearid, $semesterid, $page, $perpage, $scopeids);
+        $jobs = $SESSION->local_deptdashboard_batches ?? [];
+        if (!empty($jobs[$key]['report']) && ($jobs[$key]['updated'] ?? 0) > time() - 120) {
+            return $jobs[$key]['report'];
+        }
+        return ['pending' => true, 'category' => $selected, 'batchkey' => $key];
+    }
+
+    /** Process one permitted cohort and merge distinct users across cohorts. */
+    public static function batch_step(int $categoryid, int $yearid, int $semesterid, int $page, int $perpage,
+            array $cohortkeys): array {
+        global $DB, $SESSION;
+        [$selected, $scopeids] = self::department_scope($categoryid, $yearid, $semesterid);
+        if (!$scopeids || count($cohortkeys) < 2) {
+            throw new \moodle_exception('invalidparameter');
+        }
+        $key = self::batch_key($categoryid, $yearid, $semesterid, $page, $perpage, $scopeids);
+        $jobs = $SESSION->local_deptdashboard_batches ?? [];
+        foreach ($jobs as $oldkey => $oldjob) {
+            if (($oldjob['updated'] ?? 0) <= time() - 120) {
+                unset($jobs[$oldkey]);
+            }
+        }
+        if (!empty($jobs[$key]['report'])) {
+            return ['done' => true, 'completed' => count($cohortkeys), 'total' => count($cohortkeys)];
+        }
+        if (!isset($jobs[$key])) {
+            [$filter, $params] = self::category_course_filter($scopeids, 'batchcourse');
+            $courses = $DB->get_records_sql("SELECT id, fullname, startdate, enddate FROM {course}
+                    WHERE id {$filter} ORDER BY fullname, id", $params);
+            $starts = array_filter(array_map(static fn($course) => (int)$course->startdate, $courses));
+            $ends = array_filter(array_map(static fn($course) => (int)$course->enddate, $courses));
+            $start = $starts ? min($starts) : 0;
+            $end = $ends ? max($ends) : 0;
+            if (!$start || $end < $start) {
+                $start = $end = 0;
+            }
+            $jobs[$key] = [
+                'index' => 0, 'keys' => array_values($cohortkeys), 'bounds' => [$start, $end],
+                'displayids' => array_slice(array_keys($courses), max(0, $page) * max(1, $perpage), max(1, $perpage)),
+                'totalcourses' => count($courses), 'courses' => [], 'users' => ['teacher' => [], 'student' => [], 'enrolled' => []],
+                'totals' => ['courses' => 0, 'withteachers' => 0, 'lecturers' => 0, 'activelecturers' => 0,
+                    'learningstudents' => 0, 'enrolledstudents' => 0, 'studentcourseviews' => 0,
+                    'completecourses' => 0, 'materialviews' => 0, 'materialcount' => 0, 'downloads' => null],
+                'updated' => time(),
+            ];
+        }
+        $job = $jobs[$key];
+        $cohort = $job['keys'][$job['index']] ?? null;
+        if ($cohort === null || !in_array($cohort, $cohortkeys, true)) {
+            throw new \moodle_exception('invalidparameter');
+        }
+        $part = self::report($categoryid, $yearid, $semesterid, $cohort, 0, $perpage,
+            $job['displayids'], $job['bounds'], true);
+        if (!isset($job['base'])) {
+            $job['base'] = $part;
+            unset($job['base']['userids'], $job['base']['courses']);
+        }
+        foreach (['courses', 'withteachers', 'studentcourseviews', 'completecourses', 'materialviews', 'materialcount'] as $metric) {
+            $job['totals'][$metric] += $part['totals'][$metric];
+        }
+        $job['totals']['lecturers'] = max($job['totals']['lecturers'], $part['totals']['lecturers']);
+        foreach (['teacher', 'student', 'enrolled'] as $type) {
+            foreach ($part['userids'][$type] ?? [] as $userid) {
+                $job['users'][$type][(int)$userid] = true;
+            }
+        }
+        foreach ($part['courses'] as $courseid => $course) {
+            $job['courses'][$courseid] = $course;
+        }
+        $job['index']++;
+        $job['updated'] = time();
+        $done = $job['index'] >= count($job['keys']);
+        if ($done) {
+            $report = $job['base'];
+            $job['totals']['activelecturers'] = count($job['users']['teacher']);
+            $job['totals']['learningstudents'] = count($job['users']['student']);
+            $job['totals']['enrolledstudents'] = count($job['users']['enrolled']);
+            $report['totals'] = $job['totals'];
+            $report['totalcourses'] = $job['totalcourses'];
+            $report['page'] = $page;
+            $report['perpage'] = $perpage;
+            $report['courses'] = [];
+            foreach ($job['displayids'] as $courseid) {
+                if (isset($job['courses'][$courseid])) {
+                    $report['courses'][$courseid] = $job['courses'][$courseid];
+                }
+            }
+            unset($report['userids']);
+            $jobs[$key] = ['report' => $report, 'updated' => time()];
+        } else {
+            $jobs[$key] = $job;
+        }
+        $SESSION->local_deptdashboard_batches = $jobs;
+        return ['done' => $done, 'completed' => $job['index'], 'total' => count($job['keys'])];
+    }
+
+    /** Include the permitted category scope in the session cache key. */
+    private static function batch_key(int $categoryid, int $yearid, int $semesterid, int $page, int $perpage,
+            array $scopeids): string {
+        sort($scopeids);
+        return hash('sha256', serialize([3, $categoryid, $yearid, $semesterid, $page, $perpage, $scopeids]));
+    }
+
+    /** Return a page of course cards within the current user's department scope. */
+    public static function department_course_cards(int $categoryid, int $yearid, int $semesterid,
+            string $cohortkey, int $page, int $perpage = 12): array {
+        global $DB;
+
+        $years = self::academic_years($categoryid);
+        if (!$yearid && $years) {
+            $yearid = (int)array_key_last($years);
+        }
+        if (!isset($years[$yearid])) {
+            return ['courses' => [], 'total' => 0, 'page' => 0, 'year' => null];
+        }
+        [, $categoryids] = self::department_scope($categoryid, $yearid, $semesterid, $cohortkey);
+        if (!$categoryids) {
+            return ['courses' => [], 'total' => 0, 'page' => 0, 'year' => $years[$yearid]];
+        }
+        [$filter, $params] = self::category_course_filter($categoryids, 'cardcourse');
+        $total = $DB->count_records_sql("SELECT COUNT(1) FROM {course} WHERE id {$filter}", $params);
+        $perpage = max(1, $perpage);
+        $page = min(max(0, $page), max(0, (int)ceil($total / $perpage) - 1));
+        $courses = $DB->get_records_sql("SELECT id, fullname, shortname, category, visible
+                FROM {course} WHERE id {$filter} ORDER BY fullname, id", $params, $page * $perpage, $perpage);
+        return ['courses' => $courses, 'total' => (int)$total, 'page' => $page, 'year' => $years[$yearid]];
+    }
+
+    /** Return details for a course only if it belongs to the permitted department scope. */
+    public static function department_course_detail(int $courseid, int $categoryid, int $yearid,
+            int $semesterid, string $cohortkey): array {
+        global $DB;
+        [$selected, $categoryids] = self::department_scope($categoryid, $yearid, $semesterid, $cohortkey);
+        $course = $DB->get_record('course', ['id' => $courseid], '*', MUST_EXIST);
+        if ($courseid == SITEID || !in_array((int)$course->category, $categoryids, true)) {
+            throw new \moodle_exception('nopermissions', 'error', '', 'view department course');
+        }
+        $report = self::report($categoryid, $yearid, $semesterid, $cohortkey, 0, 1, [$courseid], null, false, $courseid);
+        return [$selected, $course, $report['courses'][$courseid] ?? null];
+    }
+
     /** Build dashboard data for one department or institution across a selected year and optional semester. */
-    public static function report(int $categoryid, int $yearid, int $semesterid, int $page = 0,
-            int $perpage = self::COURSES_PER_PAGE): array {
+    public static function report(int $categoryid, int $yearid, int $semesterid, string $cohortkey = '', int $page = 0,
+            int $perpage = self::COURSES_PER_PAGE, ?array $displaycourseids = null, ?array $datebounds = null,
+            bool $includeuserids = false, int $onlycourseid = 0): array {
         global $DB;
         $years = self::academic_years($categoryid);
         $semesters = self::semesters($categoryid, $yearid);
-        [$selected, $categoryids, $departmentkeys] = self::department_scope($categoryid, $yearid, $semesterid);
+        [$selected, $categoryids, $departmentkeys] = self::department_scope($categoryid, $yearid, $semesterid, $cohortkey);
         $start = 0;
         $end = 0;
         $daterange = get_string('datesunknown', 'local_deptdashboard');
@@ -300,11 +512,26 @@ class dashboard {
                 $start = $end = 0;
             }
         }
+        if ($datebounds !== null) {
+            [$start, $end] = $datebounds;
+            $daterange = $start && $end >= $start ? userdate($start, get_string('strftimedate', 'langconfig')) . ' – ' .
+                userdate($end, get_string('strftimedate', 'langconfig')) : get_string('datesunknown', 'local_deptdashboard');
+        }
         [$coursefiltersql, $coursefilterparams] = $categoryids ?
             self::category_course_filter($categoryids, 'reportcourse') : ['= 0', []];
+        if ($onlycourseid && $categoryids) {
+            $coursefiltersql = '= :onlycourseid';
+            $coursefilterparams = ['onlycourseid' => $onlycourseid];
+        }
         $courses = $categoryids ? $DB->get_records_sql("SELECT c.id, c.fullname, c.shortname, c.category, c.startdate, c.enddate
                 FROM {course} c WHERE c.id {$coursefiltersql} ORDER BY c.fullname", $coursefilterparams) : [];
         $courseids = array_map('intval', array_keys($courses));
+        // Detailed per-course figures are only displayed for the current page.
+        // Keep the institution/department totals scoped to all courses below.
+        $pagecourseids = $displaycourseids === null ?
+            array_slice($courseids, max(0, $page) * max(1, $perpage), max(1, $perpage)) :
+            array_values(array_intersect($courseids, $displaycourseids));
+        $displaylookup = array_fill_keys($pagecourseids, true);
         $data = [
             'category' => $selected,
             'years' => $years,
@@ -338,34 +565,42 @@ class dashboard {
             return $data;
         }
 
-        $logparams = $coursefilterparams + ['contextlevel' => CONTEXT_COURSE, 'studentrole' => 'student',
-            'courseevent' => '\\core\\event\\course_viewed', 'starttime' => $start, 'endtime' => $end];
-        $visits = $DB->get_records_sql_menu("SELECT l.courseid, COUNT(DISTINCT l.id) AS visit_count
-                FROM {logstore_standard_log} l
-                JOIN {context} ctx ON ctx.contextlevel = :contextlevel AND ctx.instanceid = l.courseid
-                JOIN {role_assignments} ra ON ra.userid = l.userid
-                JOIN {context} rolectx ON rolectx.id = ra.contextid
-                    AND (rolectx.id = ctx.id OR ctx.path LIKE CONCAT(rolectx.path, '%'))
-                JOIN {role} r ON r.id = ra.roleid AND (r.archetype = :studentrole
-                    OR LOWER(r.shortname) LIKE '%student%' OR LOWER(r.name) LIKE N'%sinh viên%')
-                JOIN {user} u ON u.id = l.userid AND u.deleted = 0 AND u.suspended = 0
-                WHERE l.courseid $coursefiltersql AND l.eventname = :courseevent
-                    AND l.timecreated >= :starttime AND l.timecreated <= :endtime
-                GROUP BY l.courseid", $logparams);
+        // Resolve inherited roles once, before reading logs. SQL Server can produce very expensive
+        // plans when the role-context path comparison is joined to every log row.
+        $teacherlist = self::course_role_map($courseids, 'teacher');
+        $studentlist = self::course_role_map($courseids, 'student');
+        [$visits] = self::role_log_counts($courseids, $studentlist, $start, $end, null, '\\core\\event\\course_viewed');
+        [, $activebycourse, $students] = self::role_log_counts($courseids, $studentlist, $start, $end,
+            \core\event\base::LEVEL_PARTICIPATING);
+        [, , $teachers] = self::role_log_counts($courseids, $teacherlist, $start, $end,
+            \core\event\base::LEVEL_TEACHING, null, $departmentuserids);
 
-        $materialparams = $coursefilterparams + ['viewevent' => '%course_module_viewed', 'starttime' => $start,
-            'endtime' => $end, 'modulecontext' => CONTEXT_MODULE,
-            'resourcename' => 'resource', 'foldername' => 'folder'];
-        $materialviews = $DB->get_records_sql_menu("SELECT cm.course AS courseid, COUNT(DISTINCT l.id) AS view_count
-                FROM {course_modules} cm
-                JOIN {modules} m ON m.id = cm.module AND m.name IN (:resourcename, :foldername)
-                JOIN {context} ctx ON ctx.contextlevel = :modulecontext AND ctx.instanceid = cm.id
-                JOIN {logstore_standard_log} l ON l.courseid = cm.course
-                    AND l.contextlevel = ctx.contextlevel AND l.contextinstanceid = ctx.instanceid
-                    AND l.eventname LIKE :viewevent
+        // Resolve visible file activities first; avoid joining the large log table to module and context tables.
+        $filemodules = $DB->get_records_sql("SELECT cm.id, cm.course, m.name
+                FROM {course_modules} cm JOIN {modules} m ON m.id = cm.module
                 WHERE cm.course $coursefiltersql AND cm.visible = 1 AND cm.deletioninprogress = 0
-                    AND l.timecreated >= :starttime AND l.timecreated <= :endtime
-                GROUP BY cm.course", $materialparams);
+                  AND m.name IN (:resourcename, :foldername)", $coursefilterparams + [
+                    'resourcename' => 'resource', 'foldername' => 'folder']);
+        $materialviews = [];
+        if ($filemodules && $start && $end) {
+            $viewparams = $coursefilterparams + [
+                'resourceviewevent' => '\\mod_resource\\event\\course_module_viewed',
+                'folderviewevent' => '\\mod_folder\\event\\course_module_viewed',
+                'starttime' => $start, 'endtime' => $end, 'modulecontext' => CONTEXT_MODULE];
+            $views = $DB->get_recordset_sql("SELECT l.courseid, l.contextinstanceid, COUNT(*) AS viewcount
+                    FROM {logstore_standard_log} l
+                    WHERE l.courseid $coursefiltersql AND l.contextlevel = :modulecontext
+                      AND l.eventname IN (:resourceviewevent, :folderviewevent)
+                      AND l.timecreated >= :starttime AND l.timecreated <= :endtime
+                    GROUP BY l.courseid, l.contextinstanceid", $viewparams);
+            foreach ($views as $view) {
+                $module = $filemodules[$view->contextinstanceid] ?? null;
+                if ($module && (int)$module->course === (int)$view->courseid) {
+                    $materialviews[$view->courseid] = ($materialviews[$view->courseid] ?? 0) + (int)$view->viewcount;
+                }
+            }
+            $views->close();
+        }
         $mappings = $DB->get_records_select('local_deptdash_mat', "courseid $coursefiltersql", $coursefilterparams, '',
                 'id, courseid, materialtype, cmid');
         $bycourse = [];
@@ -376,41 +611,8 @@ class dashboard {
             $bycourse[$mapping->courseid][$mapping->materialtype] = $mapping;
         }
 
-        $enrolled = $DB->get_records_sql_menu("SELECT e.courseid, COUNT(DISTINCT ue.userid) AS studentcount
-                FROM {enrol} e JOIN {user_enrolments} ue ON ue.enrolid = e.id
-                JOIN {user} u ON u.id = ue.userid AND u.deleted = 0 AND u.suspended = 0
-                JOIN {context} ctx ON ctx.instanceid = e.courseid AND ctx.contextlevel = :enrolcontext
-                JOIN {role_assignments} ra ON ra.userid = ue.userid
-                JOIN {context} rolectx ON rolectx.id = ra.contextid
-                    AND (rolectx.id = ctx.id OR ctx.path LIKE CONCAT(rolectx.path, '%'))
-                JOIN {role} r ON r.id = ra.roleid AND (r.archetype = :enrolstudent
-                    OR LOWER(r.shortname) LIKE '%student%' OR LOWER(r.name) LIKE N'%sinh viên%')
-                WHERE e.courseid {$coursefiltersql} AND e.status = 0 AND ue.status = 0
-                    AND (ue.timestart = 0 OR ue.timestart <= :enrolend)
-                    AND (ue.timeend = 0 OR ue.timeend >= :enrolstart)
-                GROUP BY e.courseid", $coursefilterparams + [
-                    'enrolcontext' => CONTEXT_COURSE, 'enrolstudent' => 'student',
-                    'enrolstart' => $start, 'enrolend' => $end,
-                ]);
-        $activebycourse = $DB->get_records_sql_menu("SELECT l.courseid, COUNT(DISTINCT l.userid) AS activecount
-                FROM {logstore_standard_log} l
-                JOIN {context} ctx ON ctx.contextlevel = :activecontext AND ctx.instanceid = l.courseid
-                JOIN {role_assignments} ra ON ra.userid = l.userid
-                JOIN {context} rolectx ON rolectx.id = ra.contextid
-                    AND (rolectx.id = ctx.id OR ctx.path LIKE CONCAT(rolectx.path, '%'))
-                JOIN {role} r ON r.id = ra.roleid AND (r.archetype = :activerole
-                    OR LOWER(r.shortname) LIKE '%student%' OR LOWER(r.name) LIKE N'%sinh viên%')
-                JOIN {user} u ON u.id = l.userid AND u.deleted = 0 AND u.suspended = 0
-                WHERE l.courseid {$coursefiltersql} AND l.edulevel = :activelevel AND l.crud <> :activeread
-                    AND l.timecreated >= :activestart AND l.timecreated <= :activeend
-                GROUP BY l.courseid", $coursefilterparams + [
-                    'activecontext' => CONTEXT_COURSE, 'activerole' => 'student',
-                    'activelevel' => \core\event\base::LEVEL_PARTICIPATING, 'activeread' => 'r',
-                    'activestart' => $start, 'activeend' => $end,
-                ]);
-        // The teacher KPI covers every course in scope, not only the current table page.
-        $teacherlist = self::course_teacher_map($courseids);
-        $teacheractivity = self::teacher_activity_map($courseids, $start, $end);
+        [$enrolled, $enrolledusers] = self::enrolled_student_counts($courseids, $studentlist, $start, $end);
+        $teacheractivity = self::teacher_activity_map($pagecourseids, $start, $end, $teacherlist);
 
         // Count uploaded files shared through visible Moodle File and Folder activities.
         $filecounts = $DB->get_records_sql_menu("SELECT cm.course AS courseid, COUNT(DISTINCT f.id) AS filecount
@@ -432,8 +634,7 @@ class dashboard {
 
         $rowindex = 0;
         foreach ($courses as $course) {
-            $showcourse = $rowindex >= ($data['page'] * $data['perpage']) &&
-                $rowindex < (($data['page'] + 1) * $data['perpage']);
+            $showcourse = isset($displaylookup[$course->id]);
             $rowindex++;
             $coursematerials = $bycourse[$course->id] ?? [];
             $viewcount = (int)($materialviews[$course->id] ?? 0);
@@ -458,36 +659,23 @@ class dashboard {
             $data['totals']['materialviews'] += $course->material_views;
             $data['totals']['materialcount'] += $course->uploaded_file_count;
         }
-        $data['totals']['activelecturers'] = self::count_activity_users_for_categories(
-            $categoryids, $start, $end, 'teacher', $departmentuserids);
-        $data['totals']['learningstudents'] = self::count_activity_users_for_categories(
-            $categoryids, $start, $end, 'student');
-        [$enrolfilter, $enrolfilterparams] = self::category_course_filter($categoryids, 'totalenrol');
-        $data['totals']['enrolledstudents'] = (int)$DB->count_records_sql("SELECT COUNT(DISTINCT ue.userid)
-                FROM {enrol} e JOIN {user_enrolments} ue ON ue.enrolid = e.id
-                JOIN {user} u ON u.id = ue.userid AND u.deleted = 0 AND u.suspended = 0
-                JOIN {context} ctx ON ctx.instanceid = e.courseid AND ctx.contextlevel = :totalcontext
-                JOIN {role_assignments} ra ON ra.userid = ue.userid
-                JOIN {context} rolectx ON rolectx.id = ra.contextid
-                    AND (rolectx.id = ctx.id OR ctx.path LIKE CONCAT(rolectx.path, '%'))
-                JOIN {role} r ON r.id = ra.roleid AND (r.archetype = :totalstudent
-                    OR LOWER(r.shortname) LIKE '%student%' OR LOWER(r.name) LIKE N'%sinh viên%')
-                WHERE e.courseid {$enrolfilter} AND e.status = 0 AND ue.status = 0
-                    AND (ue.timestart = 0 OR ue.timestart <= :totalend)
-                    AND (ue.timeend = 0 OR ue.timeend >= :totalstart)", $enrolfilterparams + [
-                    'totalcontext' => CONTEXT_COURSE, 'totalstudent' => 'student',
-                    'totalstart' => $start, 'totalend' => $end,
-                ]);
+        $data['totals']['activelecturers'] = count($teachers);
+        $data['totals']['learningstudents'] = count($students);
+        $data['totals']['enrolledstudents'] = count($enrolledusers);
+        if ($includeuserids) {
+            $data['userids'] = ['teacher' => $teachers, 'student' => $students, 'enrolled' => $enrolledusers];
+        }
         return $data;
     }
 
     /** Return unique teacher/student activity summaries for CSV export. */
-    public static function activity_export_rows(int $categoryid, int $yearid, int $semesterid, string $type): array {
+    public static function activity_export_rows(int $categoryid, int $yearid, int $semesterid, string $type,
+            string $cohortkey = ''): array {
         global $DB;
         if (!in_array($type, ['teacher', 'student'], true)) {
             throw new \moodle_exception('invalidparameter');
         }
-        [$selected, $categoryids, $departmentkeys] = self::department_scope($categoryid, $yearid, $semesterid);
+        [$selected, $categoryids, $departmentkeys] = self::department_scope($categoryid, $yearid, $semesterid, $cohortkey);
         $departmentuserids = [];
         if ($type === 'teacher') {
             $users = self::department_users($departmentkeys);
@@ -522,69 +710,137 @@ class dashboard {
     }
 
     /** Resolve teachers from course and inherited category/system role assignments. */
-    private static function course_teacher_map(array $courseids): array {
+    private static function course_role_map(array $courseids, string $type): array {
         global $DB;
         if (!$courseids) {
             return [];
         }
         $contextcourses = [];
         $contextids = [];
-        foreach ($courseids as $courseid) {
-            $context = \context_course::instance($courseid);
-            foreach (array_filter(explode('/', $context->path)) as $ancestorid) {
-                $ancestorid = (int)$ancestorid;
-                $contextids[$ancestorid] = $ancestorid;
-                $contextcourses[$ancestorid][$courseid] = $courseid;
+        // Fetch course contexts in batches instead of resolving each course separately.
+        foreach (array_chunk($courseids, 500) as $chunk) {
+            [$coursesql, $courseparams] = $DB->get_in_or_equal($chunk, SQL_PARAMS_NAMED, 'contextcourse');
+            $contexts = $DB->get_records_select('context', "contextlevel = :courselevel AND instanceid {$coursesql}",
+                $courseparams + ['courselevel' => CONTEXT_COURSE], '', 'id, instanceid, path');
+            foreach ($contexts as $context) {
+                $courseid = (int)$context->instanceid;
+                foreach (array_filter(explode('/', $context->path)) as $ancestorid) {
+                    $ancestorid = (int)$ancestorid;
+                    $contextids[$ancestorid] = $ancestorid;
+                    $contextcourses[$ancestorid][$courseid] = $courseid;
+                }
             }
         }
-        [$contextsql, $params] = $DB->get_in_or_equal(array_values($contextids), SQL_PARAMS_NAMED, 'teacherctx');
-        $records = $DB->get_records_sql("SELECT ra.id AS assignmentid, ra.contextid, ra.userid,
+        $rolecondition = $type === 'teacher' ? "(r.archetype IN ('editingteacher', 'teacher')
+            OR LOWER(r.shortname) LIKE '%teacher%' OR LOWER(r.shortname) LIKE '%lecturer%'
+            OR LOWER(r.shortname) LIKE '%giangvien%' OR LOWER(r.shortname) LIKE '%giang_vien%'
+            OR LOWER(r.name) LIKE N'%giảng viên%')" : "(r.archetype = 'student'
+            OR LOWER(r.shortname) LIKE '%student%' OR LOWER(r.name) LIKE N'%sinh viên%')";
+        $result = [];
+        foreach (array_chunk(array_values($contextids), 500) as $chunk) {
+            [$contextsql, $params] = $DB->get_in_or_equal($chunk, SQL_PARAMS_NAMED, 'teacherctx');
+            $records = $DB->get_records_sql("SELECT ra.id AS assignmentid, ra.contextid, ra.userid,
                     u.firstname, u.lastname, u.email
                 FROM {role_assignments} ra JOIN {role} r ON r.id = ra.roleid
                 JOIN {user} u ON u.id = ra.userid
                 WHERE ra.contextid {$contextsql} AND u.deleted = 0 AND u.suspended = 0
-                    AND (r.archetype IN ('editingteacher', 'teacher')
-                         OR LOWER(r.shortname) LIKE '%teacher%' OR LOWER(r.shortname) LIKE '%lecturer%'
-                         OR LOWER(r.shortname) LIKE '%giangvien%' OR LOWER(r.shortname) LIKE '%giang_vien%'
-                         OR LOWER(r.name) LIKE N'%giảng viên%')
+                    AND {$rolecondition}
                 ORDER BY u.lastname, u.firstname", $params);
-        $result = [];
-        foreach ($records as $record) {
-            foreach ($contextcourses[$record->contextid] ?? [] as $courseid) {
-                $result[$courseid][$record->userid] = fullname($record);
+            foreach ($records as $record) {
+                foreach ($contextcourses[$record->contextid] ?? [] as $courseid) {
+                    $result[$courseid][$record->userid] = $type === 'teacher' ? fullname($record) : true;
+                }
             }
         }
         return $result;
     }
 
+    /** Count log events after matching course roles in memory, avoiding role/path joins per log row. */
+    private static function role_log_counts(array $courseids, array $roles, int $start, int $end,
+            ?int $edulevel = null, ?string $eventname = null, ?array $allowedusers = null): array {
+        global $DB;
+        $events = $counts = $users = [];
+        if (!$courseids || !$roles || !$start || !$end || $allowedusers === []) {
+            return [$events, $counts, $users];
+        }
+        $allowedset = $allowedusers === null ? null : array_fill_keys($allowedusers, true);
+        foreach (array_chunk($courseids, 500) as $chunk) {
+            [$coursesql, $params] = $DB->get_in_or_equal($chunk, SQL_PARAMS_NAMED, 'logcourse');
+            $params += ['logstart' => $start, 'logend' => $end];
+            $condition = '';
+            if ($edulevel !== null) {
+                $condition .= ' AND l.edulevel = :loglevel AND l.crud <> :logread';
+                $params += ['loglevel' => $edulevel, 'logread' => 'r'];
+            }
+            if ($eventname !== null) {
+                $condition .= ' AND l.eventname = :logevent';
+                $params['logevent'] = $eventname;
+            }
+            if ($allowedusers && count($allowedusers) <= 500) {
+                [$usersql, $userparams] = $DB->get_in_or_equal($allowedusers, SQL_PARAMS_NAMED, 'loguser');
+                $condition .= " AND l.userid {$usersql}";
+                $params += $userparams;
+            }
+            $records = $DB->get_recordset_sql("SELECT l.courseid, l.userid, COUNT(*) AS eventcount
+                    FROM {logstore_standard_log} l WHERE l.courseid {$coursesql}
+                      AND l.timecreated >= :logstart AND l.timecreated <= :logend {$condition}
+                    GROUP BY l.courseid, l.userid", $params);
+            foreach ($records as $record) {
+                $courseid = (int)$record->courseid;
+                $userid = (int)$record->userid;
+                if (!isset($roles[$courseid][$userid]) || ($allowedset !== null && !isset($allowedset[$userid]))) {
+                    continue;
+                }
+                $events[$courseid] = ($events[$courseid] ?? 0) + (int)$record->eventcount;
+                $counts[$courseid] = ($counts[$courseid] ?? 0) + 1;
+                $users[$userid] = $userid;
+            }
+            $records->close();
+        }
+        return [$events, $counts, $users];
+    }
+
+    /** Count enrolled students by course and across courses using the resolved role map. */
+    private static function enrolled_student_counts(array $courseids, array $roles, int $start, int $end): array {
+        global $DB;
+        $counts = $users = [];
+        foreach (array_chunk($courseids, 500) as $chunk) {
+            [$coursesql, $params] = $DB->get_in_or_equal($chunk, SQL_PARAMS_NAMED, 'enrolledcourse');
+            $records = $DB->get_recordset_sql("SELECT e.courseid, ue.userid
+                    FROM {enrol} e JOIN {user_enrolments} ue ON ue.enrolid = e.id
+                    WHERE e.courseid {$coursesql} AND e.status = 0 AND ue.status = 0
+                      AND (ue.timestart = 0 OR ue.timestart <= :enrolend)
+                      AND (ue.timeend = 0 OR ue.timeend >= :enrolstart)
+                    GROUP BY e.courseid, ue.userid", $params + ['enrolstart' => $start, 'enrolend' => $end]);
+            foreach ($records as $record) {
+                $courseid = (int)$record->courseid;
+                $userid = (int)$record->userid;
+                if (isset($roles[$courseid][$userid])) {
+                    $counts[$courseid] = ($counts[$courseid] ?? 0) + 1;
+                    $users[$userid] = $userid;
+                }
+            }
+            $records->close();
+        }
+        return [$counts, $users];
+    }
+
     /** Summarise substantive teaching events per lecturer and course within the selected date range. */
-    private static function teacher_activity_map(array $courseids, int $start, int $end): array {
+    private static function teacher_activity_map(array $courseids, int $start, int $end, array $teachers): array {
         global $DB;
         if (!$courseids || !$start || !$end) {
             return [];
         }
         [$coursesql, $courseparams] = $DB->get_in_or_equal($courseids, SQL_PARAMS_NAMED, 'teacheractivitycourse');
         $params = $courseparams + [
-            'contextlevel' => CONTEXT_COURSE,
-            'teacherarchetype1' => 'editingteacher',
-            'teacherarchetype2' => 'teacher',
             'teachinglevel' => \core\event\base::LEVEL_TEACHING,
             'readcrud' => 'r',
             'starttime' => $start,
             'endtime' => $end,
         ];
         $records = $DB->get_recordset_sql("SELECT l.courseid, l.userid, l.component, l.action,
-                    COUNT(DISTINCT l.id) AS activitycount
+                    COUNT(*) AS activitycount
                 FROM {logstore_standard_log} l
-                JOIN {context} ctx ON ctx.contextlevel = :contextlevel AND ctx.instanceid = l.courseid
-                JOIN {role_assignments} ra ON ra.userid = l.userid
-                JOIN {context} rolectx ON rolectx.id = ra.contextid
-                    AND (rolectx.id = ctx.id OR ctx.path LIKE CONCAT(rolectx.path, '%'))
-                JOIN {role} r ON r.id = ra.roleid AND (r.archetype IN (:teacherarchetype1, :teacherarchetype2)
-                    OR LOWER(r.shortname) LIKE '%teacher%' OR LOWER(r.shortname) LIKE '%lecturer%'
-                    OR LOWER(r.shortname) LIKE '%giangvien%' OR LOWER(r.shortname) LIKE '%giang_vien%'
-                    OR LOWER(r.name) LIKE N'%giảng viên%')
-                JOIN {user} u ON u.id = l.userid AND u.deleted = 0 AND u.suspended = 0
                 WHERE l.courseid {$coursesql} AND l.edulevel = :teachinglevel
                     AND l.crud <> :readcrud AND l.timecreated >= :starttime AND l.timecreated <= :endtime
                 GROUP BY l.courseid, l.userid, l.component, l.action", $params);
@@ -592,6 +848,9 @@ class dashboard {
         foreach ($records as $record) {
             $courseid = (int)$record->courseid;
             $userid = (int)$record->userid;
+            if (!isset($teachers[$courseid][$userid])) {
+                continue;
+            }
             $count = (int)$record->activitycount;
             if (!isset($result[$courseid][$userid])) {
                 $result[$courseid][$userid] = ['count' => 0, 'groups' => []];
@@ -629,7 +888,7 @@ class dashboard {
         if ($component && $stringmanager->string_exists('pluginname', $component)) {
             return get_string('pluginname', $component);
         }
-        return $component === 'core' ? get_string('moodle') : $component;
+        return $component === 'core' ? 'Moodle' : $component;
     }
 
     /** Convert standard Moodle log actions to Vietnamese labels. */
@@ -665,13 +924,13 @@ class dashboard {
 
     /** Count unique users with substantive teaching or learning events. */
     private static function count_activity_users_for_categories(array $categoryids, int $start, int $end, string $type,
-            array $departmentuserids = []): int {
+            array $departmentuserids = [], bool $returnids = false): int|array {
         global $DB;
         if (!$categoryids || !in_array($type, ['teacher', 'student'], true)) {
-            return 0;
+            return $returnids ? [] : 0;
         }
         if ($type === 'teacher' && !$departmentuserids) {
-            return 0;
+            return $returnids ? [] : 0;
         }
         [$coursefilter, $params] = self::category_course_filter($categoryids, 'countactivity');
         $archetypes = $type === 'teacher' ? ['editingteacher', 'teacher'] : ['student'];
@@ -698,16 +957,18 @@ class dashboard {
             $useridcondition = " AND l.userid {$useridsql}";
             $params += $useridparams;
         }
-        return (int)$DB->count_records_sql("SELECT COUNT(DISTINCT l.userid)
+        $select = $returnids ? 'SELECT DISTINCT l.userid' : 'SELECT COUNT(DISTINCT l.userid)';
+        $sql = "{$select}
                 FROM {logstore_standard_log} l
                 JOIN {context} ctx ON ctx.contextlevel = :contextlevel AND ctx.instanceid = l.courseid
                 JOIN {role_assignments} ra ON ra.userid = l.userid
                 JOIN {context} rolectx ON rolectx.id = ra.contextid
-                    AND (rolectx.id = ctx.id OR ctx.path LIKE CONCAT(rolectx.path, '%'))
+                    AND (rolectx.id = ctx.id OR ctx.path LIKE CONCAT(rolectx.path, '/%'))
                 JOIN {role} r ON r.id = ra.roleid AND {$rolecondition}
                 JOIN {user} u ON u.id = l.userid AND u.deleted = 0 AND u.suspended = 0
                 WHERE l.courseid {$coursefilter} AND l.edulevel = :edulevel AND l.crud <> :readcrud
-                    AND l.timecreated >= :starttime AND l.timecreated <= :endtime {$useridcondition}", $params);
+                    AND l.timecreated >= :starttime AND l.timecreated <= :endtime {$useridcondition}";
+        return $returnids ? $DB->get_fieldset_sql($sql, $params) : (int)$DB->count_records_sql($sql, $params);
     }
 
     /** Aggregate substantive teaching or learning events by unique user for CSV export. */
@@ -753,7 +1014,7 @@ class dashboard {
                   JOIN {context} ctx ON ctx.contextlevel = :contextlevel AND ctx.instanceid = l.courseid
                   JOIN {role_assignments} ra ON ra.userid = l.userid
                   JOIN {context} rolectx ON rolectx.id = ra.contextid
-                    AND (rolectx.id = ctx.id OR ctx.path LIKE CONCAT(rolectx.path, '%'))
+                    AND (rolectx.id = ctx.id OR ctx.path LIKE CONCAT(rolectx.path, '/%'))
                   JOIN {role} r ON r.id = ra.roleid AND {$rolecondition}
                   JOIN {user} u ON u.id = l.userid AND u.deleted = 0 AND u.suspended = 0
                   JOIN {course} c ON c.id = l.courseid
