@@ -2,6 +2,8 @@
 
 Kho mã nguồn này chứa các tùy chỉnh LMS TLU trên Moodle 5.3. Bản thử nghiệm mở tại `http://localhost:8082/` và dùng thư mục `public/` làm web root. Mở `/?redirect=0` để xem trang chủ LMS khi Moodle đang chuyển người dùng đăng nhập sang Bảng điều khiển.
 
+Tác giả các cập nhật LMS trong đợt này là **Nguyễn Hồng Sơn** ([@troll9x](https://github.com/troll9x)).
+
 ## Các thay đổi đã triển khai
 
 | Phần | Nội dung |
