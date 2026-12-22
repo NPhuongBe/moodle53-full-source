@@ -3,6 +3,7 @@ require('../../../config.php');
 
 use local_deptdashboard\local\dashboard;
 use local_deptdashboard\local\activity_log;
+use local_deptdashboard\local\home_charts;
 
 require_login();
 if (!dashboard::can_access_dashboard()) {
@@ -32,7 +33,9 @@ if ($semesterid && !isset($semesters[$semesterid])) {
 }
 $page = max(0, optional_param('page', 0, PARAM_INT));
 [$dateparams, $datebounds] = dashboard::date_filter();
-$report = dashboard::report($categoryid, $yearid, $semesterid, $page, dashboard::COURSES_PER_PAGE, $datebounds);
+$timezone = core_date::get_user_timezone_object();
+$scope = ['categoryid' => $categoryid, 'yearid' => $yearid, 'semesterid' => $semesterid] + $dateparams;
+$report = dashboard::report($categoryid, $yearid, $semesterid, $page, dashboard::COURSES_PER_PAGE, $datebounds, $timezone);
 $context = $categoryid ? context_coursecat::instance($categoryid) : context_system::instance();
 $PAGE->set_context($context);
 $PAGE->set_url(new moodle_url('/local/deptdashboard/index.php', [
@@ -139,24 +142,7 @@ echo html_writer::start_tag('section', ['aria-labelledby' => 'deptdashboard-over
 echo html_writer::tag('h2', get_string('reportoverview', 'local_deptdashboard'), [
     'id' => 'deptdashboard-overview', 'class' => 'local-deptdashboard-section-heading',
 ]);
-echo html_writer::div(get_string('reportdaterange', 'local_deptdashboard', $report['daterange']),
-    'local-deptdashboard-date-range');
-
-$totals = $report['totals'];
-echo dashboard::render_ratio_chart($OUTPUT, $totals);
-$cards = dashboard::summary_cards($totals,
-    ['categoryid' => $categoryid, 'yearid' => $yearid, 'semesterid' => $semesterid] + $dateparams);
-echo html_writer::start_div('local-deptdashboard-cards');
-foreach ($cards as $card) {
-    $cardcontent = html_writer::tag('div', $card['value'], ['class' => 'local-deptdashboard-value']) .
-        html_writer::tag('div', $card['label'], ['class' => 'local-deptdashboard-label']);
-    if ($card['url']) {
-        echo html_writer::link($card['url'], $cardcontent, ['class' => 'local-deptdashboard-card local-deptdashboard-card-link']);
-    } else {
-        echo html_writer::div($cardcontent, 'local-deptdashboard-card');
-    }
-}
-echo html_writer::end_div();
+echo $OUTPUT->render_from_template('local_deptdashboard/dashboard_metrics', home_charts::content($report, $scope, $timezone));
 echo html_writer::end_tag('section');
 
 echo html_writer::start_tag('section', ['class' => 'local-deptdashboard-course-panel', 'aria-labelledby' => 'deptdashboard-courses']);

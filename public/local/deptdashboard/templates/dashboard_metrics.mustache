@@ -1,0 +1,117 @@
+<div id="tlu-department-metrics">
+    <p class="local-deptdashboard-home-range small mb-2">{{daterange}}</p>
+    <dl class="local-deptdashboard-home-scorecards mb-3">
+        {{#scorecards}}
+            <div class="local-deptdashboard-home-figure">
+                <dt>{{title}}</dt>
+                <dd class="local-deptdashboard-home-value mb-0">{{value}}</dd>
+            </div>
+        {{/scorecards}}
+    </dl>
+    <div class="local-deptdashboard-home-charts mb-3">
+        {{#donuts}}
+            <section class="local-deptdashboard-home-figure local-deptdashboard-home-donut">
+                <div class="local-deptdashboard-home-figure-heading">
+                    <div>
+                        <h3 class="h6 mb-1">{{title}}</h3>
+                        <p class="local-deptdashboard-home-value mb-0">{{value}}</p>
+                    </div>
+                    <span class="local-deptdashboard-home-percent">{{percentage}}</span>
+                </div>
+                {{#chartdata}}{{> local_deptdashboard/home_canvas }}{{/chartdata}}
+                {{#activityurl}}<a class="small d-inline-block mt-2" href="{{activityurl}}">{{#str}}homechartactivityusers, local_deptdashboard{{/str}}</a>{{/activityurl}}
+            </section>
+        {{/donuts}}
+        {{#progress}}
+            <section class="local-deptdashboard-home-figure {{#alert}}local-deptdashboard-home-alert{{/alert}}">
+                <div class="local-deptdashboard-home-figure-heading">
+                    <div>
+                        <h3 class="h6 mb-1">{{title}}</h3>
+                        <p class="local-deptdashboard-home-value mb-0">{{value}}</p>
+                    </div>
+                    <span class="local-deptdashboard-home-percent">{{percentage}}</span>
+                </div>
+                {{#hastotal}}<progress class="local-deptdashboard-home-progress" value="{{percent}}" max="100" aria-label="{{title}}">{{percent}}%</progress>{{/hastotal}}
+                {{#alert}}<p class="local-deptdashboard-home-alert-text small mb-0 mt-1">{{#str}}homechartmissingmaterials, local_deptdashboard{{/str}}</p>{{/alert}}
+            </section>
+        {{/progress}}
+    </div>
+    {{#hastraffic}}
+        <h3 class="h6 mb-2">{{#str}}homecharttraffic, local_deptdashboard{{/str}}</h3>
+        {{#monthly}}<p class="small text-muted">{{#str}}homechartmonthly, local_deptdashboard{{/str}}</p>{{/monthly}}
+        <div class="local-deptdashboard-home-charts mb-3">
+            {{#traffic}}
+                <section class="local-deptdashboard-home-figure local-deptdashboard-home-line">
+                    <h4 class="h6 mb-1">{{title}}</h4>
+                    <p class="local-deptdashboard-home-value mb-2">{{value}}</p>
+                    {{> local_deptdashboard/home_canvas }}
+                </section>
+            {{/traffic}}
+        </div>
+    {{/hastraffic}}
+    <p class="small text-muted">{{#str}}homechartdatemethod, local_deptdashboard{{/str}}</p>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{exportteachers}}" class="btn btn-outline-primary">{{#str}}exportteachers, local_deptdashboard{{/str}}</a>
+        <a href="{{exportstudents}}" class="btn btn-outline-primary">{{#str}}exportstudents, local_deptdashboard{{/str}}</a>
+    </div>
+</div>
+
+{{#js}}
+require(['core/chartjs'], function(Chart) {
+    const section = document.getElementById('tlu-department-metrics');
+    if (!section) {
+        return;
+    }
+    const styles = window.getComputedStyle(section);
+    const color = styles.getPropertyValue('--tlu-muted').trim() || '#52617a';
+    const grid = styles.getPropertyValue('--tlu-border').trim() || '#dae4f1';
+    const formatter = new Intl.NumberFormat(document.documentElement.lang);
+    section.querySelectorAll('canvas[data-chart]').forEach(canvas => {
+        if (Chart.getChart(canvas)) {
+            return;
+        }
+        const {type, labels, values, colors} = JSON.parse(canvas.dataset.chart);
+        const line = type === 'line';
+        const dataset = line ? {
+            borderColor: colors[0], borderWidth: 2, pointRadius: values.length === 1 ? 3 : 0,
+            pointHoverRadius: 4, tension: 0.12, cubicInterpolationMode: 'monotone',
+        } : {backgroundColor: colors, borderWidth: 0};
+        const options = {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: false,
+            plugins: {legend: {display: false}},
+            locale: document.documentElement.lang,
+        };
+        if (line) {
+            options.interaction = {mode: 'index', intersect: false};
+            options.scales = {
+                x: {grid: {display: false}, ticks: {color, maxRotation: 0, autoSkip: true, maxTicksLimit: 5}},
+                y: {beginAtZero: true, grid: {color}, ticks: {color, precision: 0, maxTicksLimit: 5}},
+            };
+        } else {
+            options.cutout = '72%';
+        }
+        new Chart(canvas, {type, data: {labels, datasets: [{data: values, ...dataset}]}, options});
+        const details = canvas.closest('section').querySelector('details');
+        details.addEventListener('toggle', () => {
+            const tableBody = details.querySelector('tbody');
+            if (!details.open || tableBody.rows.length) {
+                return;
+            }
+            const rows = document.createDocumentFragment();
+            labels.forEach((label, index) => {
+                const row = document.createElement('tr');
+                const header = document.createElement('th');
+                const cell = document.createElement('td');
+                header.scope = 'row';
+                header.textContent = label;
+                cell.textContent = formatter.format(values[index]);
+                row.append(header, cell);
+                rows.append(row);
+            });
+            tableBody.append(rows);
+        });
+    });
+});
+{{/js}}

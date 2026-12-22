@@ -3,6 +3,7 @@ $string['pluginname'] = 'Bảng quản lý lớp học phần theo bộ môn';
 $string['dashboard'] = 'Quản lý lớp học phần';
 $string['chartratios'] = 'Tỷ lệ dạy và học';
 $string['homechartdetails'] = 'Mở báo cáo chi tiết';
+$string['homechartactivityusers'] = 'Xem danh sách có hoạt động';
 $string['homechartheading'] = 'Tổng quan dạy và học';
 $string['homecharttraffic'] = 'Lượt truy cập';
 $string['homechartactive'] = 'Có hoạt động';

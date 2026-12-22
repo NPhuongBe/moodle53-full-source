@@ -3,18 +3,20 @@
 
 namespace local_deptdashboard\local;
 
-/** Present the department overview data on the site home. */
+/** Present the same department overview on the site home and detailed report. */
 final class home_charts {
-    public static function content(array $snapshot, bool $institutionwide, \DateTimeZone $timezone): array {
+    public static function content(array $snapshot, array $scope, \DateTimeZone $timezone): array {
         $totals = $snapshot['totals'];
         $scorecards = [
             self::indicator('courses', $totals['courses']),
-            self::indicator($institutionwide ? 'institutionlecturers' : 'lecturers', $totals['lecturers']),
+            self::indicator($scope['categoryid'] === 0 ? 'institutionlecturers' : 'lecturers', $totals['lecturers']),
             self::indicator('materialcount', $totals['materialcount']),
         ];
         $donuts = [
-            self::donut('activelecturers', $totals['activelecturers'], $totals['lecturers'], '#1b4590'),
-            self::donut('learningstudents', $totals['learningstudents'], $totals['enrolledstudents'], '#2a756f'),
+            self::donut('activelecturers', $totals['activelecturers'], $totals['lecturers'], '#1b4590') +
+                ['activityurl' => (new \moodle_url('/local/deptdashboard/activity.php', $scope + ['type' => 'teacher']))->out(false)],
+            self::donut('learningstudents', $totals['learningstudents'], $totals['enrolledstudents'], '#2a756f') +
+                ['activityurl' => (new \moodle_url('/local/deptdashboard/activity.php', $scope + ['type' => 'student']))->out(false)],
         ];
         $progress = [
             self::progress('courseswithteachers', $totals['withteachers'], $totals['courses']),
@@ -51,7 +53,10 @@ final class home_charts {
             }
         }
         return ['scorecards' => $scorecards, 'donuts' => $donuts, 'progress' => $progress, 'traffic' => $traffic,
-            'hastraffic' => !empty($traffic), 'monthly' => $monthly];
+            'hastraffic' => !empty($traffic), 'monthly' => $monthly,
+            'daterange' => get_string('reportdaterange', 'local_deptdashboard', dashboard::report_date_range($start, $end)),
+            'exportteachers' => (new \moodle_url('/local/deptdashboard/export.php', $scope + ['type' => 'teacher']))->out(false),
+            'exportstudents' => (new \moodle_url('/local/deptdashboard/export.php', $scope + ['type' => 'student']))->out(false)];
     }
 
     private static function indicator(string $label, int $value): array {

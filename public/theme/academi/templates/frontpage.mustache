@@ -228,56 +228,6 @@
                                             dateFields.forEach(key => form.elements[key].setCustomValidity(''));
                                         });
                                     });
-                                    const renderCharts = () => {
-                                        const styles = window.getComputedStyle(section);
-                                        const color = styles.getPropertyValue('--tlu-muted').trim() || '#52617a';
-                                        const grid = styles.getPropertyValue('--tlu-border').trim() || '#dae4f1';
-                                        const formatter = new Intl.NumberFormat(document.documentElement.lang);
-                                        content.querySelectorAll('canvas[data-chart]').forEach(canvas => {
-                                            const {type, labels, values, colors} = JSON.parse(canvas.dataset.chart);
-                                            const line = type === 'line';
-                                            const dataset = line ? {
-                                                borderColor: colors[0], borderWidth: 2, pointRadius: values.length === 1 ? 3 : 0,
-                                                pointHoverRadius: 4, tension: 0.12, cubicInterpolationMode: 'monotone',
-                                            } : {backgroundColor: colors, borderWidth: 0};
-                                            const options = {
-                                                responsive: true,
-                                                maintainAspectRatio: false,
-                                                animation: false,
-                                                plugins: {legend: {display: false}},
-                                                locale: document.documentElement.lang,
-                                            };
-                                            if (line) {
-                                                options.interaction = {mode: 'index', intersect: false};
-                                                options.scales = {
-                                                    x: {grid: {display: false}, ticks: {color, maxRotation: 0, autoSkip: true, maxTicksLimit: 5}},
-                                                    y: {beginAtZero: true, grid: {color}, ticks: {color, precision: 0, maxTicksLimit: 5}},
-                                                };
-                                            } else {
-                                                options.cutout = '72%';
-                                            }
-                                            new Chart(canvas, {type, data: {labels, datasets: [{data: values, ...dataset}]}, options});
-                                            const details = canvas.closest('section').querySelector('details');
-                                            details.addEventListener('toggle', () => {
-                                                const tableBody = details.querySelector('tbody');
-                                                if (!details.open || tableBody.rows.length) {
-                                                    return;
-                                                }
-                                                const rows = document.createDocumentFragment();
-                                                labels.forEach((label, index) => {
-                                                    const row = document.createElement('tr');
-                                                    const header = document.createElement('th');
-                                                    const cell = document.createElement('td');
-                                                    header.scope = 'row';
-                                                    header.textContent = label;
-                                                    cell.textContent = formatter.format(values[index]);
-                                                    row.append(header, cell);
-                                                    rows.append(row);
-                                                });
-                                                tableBody.append(rows);
-                                            });
-                                        });
-                                    };
                                     const load = async (useDates) => {
                                         const url = new URL(section.dataset.chartUrl);
                                         if (useDates) {
@@ -313,7 +263,6 @@
                                             const {html, js} = await Templates.renderForPromise('local_deptdashboard/home_chart_content', data);
                                             content.querySelectorAll('canvas').forEach(canvas => Chart.getChart(canvas)?.destroy());
                                             Templates.replaceNodeContents(content, html, js);
-                                            renderCharts();
                                             dateFields.forEach(name => {
                                                 form.elements[name].value = displayDate(data[name]);
                                                 form.elements[name].setCustomValidity('');

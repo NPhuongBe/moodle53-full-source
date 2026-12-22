@@ -3,6 +3,7 @@ $string['pluginname'] = 'Department course dashboard';
 $string['dashboard'] = 'Department course dashboard';
 $string['chartratios'] = 'Teaching and learning rates';
 $string['homechartdetails'] = 'Open detailed report';
+$string['homechartactivityusers'] = 'View active users';
 $string['homechartheading'] = 'Teaching and learning overview';
 $string['homecharttraffic'] = 'Visits and views';
 $string['homechartactive'] = 'Active';

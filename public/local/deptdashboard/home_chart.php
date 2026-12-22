@@ -33,16 +33,13 @@ if ($scope) {
     $datevalue = static fn(int $timestamp): string => $timestamp ?
         (new DateTimeImmutable('@' . $timestamp))->setTimezone($timezone)->format('Y-m-d') : '';
     $reportparams = $scope + $dateparams;
-    $context = home_charts::content($snapshot, $scope['categoryid'] === 0, $timezone) + [
+    $context = home_charts::content($snapshot, $reportparams, $timezone) + [
         'department' => $snapshot['department'] ?: get_string('allinstitution', 'local_deptdashboard'),
         'year' => $snapshot['year'],
         'semester' => $snapshot['semester'],
         'reporturl' => (new moodle_url('/local/deptdashboard/index.php', $reportparams))->out(false),
-        'daterange' => get_string('reportdaterange', 'local_deptdashboard', dashboard::report_date_range(...$snapshot['datebounds'])),
         'datefrom' => $dateparams['datefrom'] ?? $datevalue($snapshot['datebounds'][0]),
         'dateto' => $dateparams['dateto'] ?? $datevalue($snapshot['datebounds'][1]),
-        'exportteachers' => (new moodle_url('/local/deptdashboard/export.php', $reportparams + ['type' => 'teacher']))->out(false),
-        'exportstudents' => (new moodle_url('/local/deptdashboard/export.php', $reportparams + ['type' => 'student']))->out(false),
     ];
 }
 
