@@ -50,19 +50,13 @@ $isevidenceadmin = activity_log::is_admin();
 
 echo $OUTPUT->header();
 echo html_writer::start_div('local-deptdashboard-page');
-echo html_writer::start_tag('section', ['class' => 'local-deptdashboard-filter-panel', 'aria-labelledby' => 'deptdashboard-scope']);
-echo html_writer::start_div('local-deptdashboard-filter-heading');
-echo html_writer::tag('h2', format_string($report['category']->name), [
-    'id' => 'deptdashboard-scope', 'class' => 'local-deptdashboard-scope',
-]);
-echo html_writer::empty_tag('img', [
-    'src' => $OUTPUT->image_url('tlu-logo', 'local_deptdashboard'),
-    'alt' => get_string('universitylogo', 'local_deptdashboard'),
-    'class' => 'local-deptdashboard-university-logo',
-    'width' => 1234,
-    'height' => 685,
-]);
-echo html_writer::end_div();
+echo html_writer::start_tag('section', ['class' => 'local-deptdashboard-filter-panel'] +
+    ($categoryid ? ['aria-labelledby' => 'deptdashboard-scope'] : ['aria-label' => get_string('filter')]));
+if ($categoryid) {
+    echo html_writer::tag('h2', format_string($report['category']->name), [
+        'id' => 'deptdashboard-scope', 'class' => 'local-deptdashboard-scope',
+    ]);
+}
 
 echo html_writer::start_tag('form', ['method' => 'get', 'action' => new moodle_url('/local/deptdashboard/index.php'), 'class' => 'local-deptdashboard-filters']);
 foreach ($dateparams as $name => $value) {

@@ -87,18 +87,6 @@
     margin-bottom: .8rem;
 }
 
-.local-deptdashboard-filter-heading .local-deptdashboard-scope {
-    margin: 0;
-}
-
-.local-deptdashboard-university-logo {
-    background: #fff;
-    border-radius: .3rem;
-    height: auto;
-    max-width: 100%;
-    width: clamp(8rem, 17vw, 11rem);
-}
-
 .local-deptdashboard-scope,
 .local-deptdashboard-section-heading {
     color: var(--deptdashboard-ink);
