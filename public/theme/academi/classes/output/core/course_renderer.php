@@ -25,11 +25,14 @@
 
 namespace theme_academi\output\core;
 
+use core_course_category;
 use html_writer;
 use moodle_url;
 use lang_string;
 use stdClass;
 use context_course;
+use theme_academi\local\course_catalog;
+use local_deptdashboard\local\course_scope;
 
 /**
  * The core course renderer.
@@ -38,6 +41,300 @@ use context_course;
  * $renderer = $PAGE->get_renderer('core','course');
  */
 class course_renderer extends \core_course_renderer {
+    #[\Override]
+    public function course_category($category) {
+        if ($this->page->pagetype !== 'course-index-category' ||
+                (!empty($category) && !course_scope::is_personal())) {
+            return parent::course_category($category);
+        }
+        if (!isloggedin() || isguestuser()) {
+            return $this->notification(get_string('catalogloginrequired', 'theme_academi'), 'info');
+        }
+        return $this->render_academic_catalog() ?? parent::course_category($category);
+    }
+
+    /**
+     * Render the same catalog on the course index and the signed-in site home.
+     *
+     * @param bool $onhome Keep form submissions and pagination on the site home.
+     * @return ?string
+     */
+    private function render_academic_catalog(bool $onhome = false): ?string {
+        $root = core_course_category::user_top();
+        $catalog = new course_catalog($root);
+        if (!$catalog->years) {
+            if (course_scope::is_personal()) {
+                return $this->notification(get_string('catalognopersonal', 'theme_academi'), 'info') .
+                    html_writer::link(new moodle_url('/my/courses.php'), get_string('mycourses'), ['class' => 'btn btn-primary']);
+            }
+            return null;
+        }
+
+        $defaultyear = $catalog->currentyearid ?: (int) array_key_first($catalog->years);
+        $yearid = optional_param('yearid', $defaultyear, PARAM_INT);
+        if (!isset($catalog->years[$yearid])) {
+            $yearid = $defaultyear;
+        }
+        $branches = $catalog->branches($yearid);
+        $availableterms = [];
+        foreach ($branches as $branch) {
+            $term = $branch['term'];
+            if ($term !== '') {
+                $availableterms[$term] = true;
+            } else if ($branch['category']->get_courses_count()) {
+                $availableterms['undated'] = true;
+            }
+        }
+        $defaultterm = $yearid === $catalog->currentyearid ? $catalog->currentterm : '';
+        if ($defaultterm !== '') {
+            $availableterms[$defaultterm] = true;
+        }
+        $terms = [];
+        foreach (['1', '2', '3', 'extra', 'summer', 'parallel', 'undated'] as $term) {
+            if (isset($availableterms[$term])) {
+                $terms[$term] = get_string('catalogterm_' . $term, 'theme_academi');
+            }
+        }
+        $semester = optional_param('semester', $defaultterm, PARAM_ALPHANUM);
+        $semester = isset($terms[$semester]) ? $semester : $defaultterm;
+        $current = $defaultterm !== '' && $semester === $defaultterm;
+        $personal = course_scope::is_personal();
+        $activebranches = $semester === '' ? [] : array_filter($branches, static fn($branch) =>
+            ($branch['term'] ?: 'undated') === $semester);
+        $intakes = [];
+        foreach ($activebranches as $branch) {
+            if ($branch['intake'] !== '') {
+                $intakes[$branch['intake']] = self::intake_label($branch['intake']);
+            }
+        }
+        uasort($intakes, 'strnatcasecmp');
+        $intake = optional_param('intake', '', PARAM_ALPHANUM);
+        if (!isset($intakes[$intake])) {
+            $intake = '';
+        }
+
+        $courses = $semester === '' ? [] : $catalog->courses(
+            $activebranches,
+            $semester === 'undated' ? '' : $semester,
+            $intake,
+            !$current,
+        );
+        $majors = [];
+        foreach ($courses as $row) {
+            foreach ($row['majors'] as $label) {
+                $majors[$label] = $label;
+            }
+        }
+        uasort($majors, 'strnatcasecmp');
+        $major = optional_param('major', '', PARAM_TEXT);
+        if (!isset($majors[$major])) {
+            $major = '';
+        }
+        if ($major !== '') {
+            $courses = array_values(array_filter($courses, static fn($row) => in_array($major, $row['majors'], true)));
+        }
+        $subjects = self::labels($courses, 'subject');
+        $subject = optional_param('subject', '', PARAM_TEXT);
+        if (!isset($subjects[$subject])) {
+            $subject = '';
+        }
+        if ($subject !== '') {
+            $courses = array_values(array_filter($courses, static fn($row) => $row['subject'] === $subject));
+        }
+
+        $action = new moodle_url($onhome ? '/' : '/course/index.php');
+        if ($onhome) {
+            $action->set_anchor('tlu-course-catalog');
+        }
+        $url = new moodle_url($action, [
+            'yearid' => $yearid, 'semester' => $semester, 'intake' => $intake, 'major' => $major, 'subject' => $subject,
+        ]);
+        $reset = new moodle_url($action);
+        if ($onhome) {
+            $url->param('redirect', 0);
+            $reset->param('redirect', 0);
+        } else {
+            $this->page->add_body_class('tlu-catalog-page');
+            $this->page->set_url($url);
+            $this->page->set_title(get_string('catalogtitle', 'theme_academi'));
+            $this->page->set_heading(get_string('catalogtitle', 'theme_academi'));
+        }
+        $currentlink = !$current && $catalog->currentyearid ? $reset->out(false) : '';
+        if ($yearid !== $defaultyear || $semester !== $defaultterm) {
+            $reset->params(['yearid' => $yearid, 'semester' => $semester]);
+        }
+        $this->page->requires->js(new moodle_url('/theme/academi/tlu-catalog.js'));
+
+        $pagesize = 20;
+        $total = count($courses);
+        $page = min(max(0, optional_param('page', 0, PARAM_INT)), max(0, (int) ceil($total / $pagesize) - 1));
+        $items = [];
+        foreach (array_slice($courses, $page * $pagesize, $pagesize) as $row) {
+            $course = $row['course'];
+            $items[] = [
+                'name' => $course->get_formatted_fullname(),
+                'url' => $row['canopen'] ? new moodle_url('/course/view.php', ['id' => $course->id]) : '',
+                'intake' => $row['intake'] !== '' ? self::intake_label($row['intake']) : '',
+                'major' => implode(' · ', $row['majors']),
+            ];
+        }
+        $filters = [
+            self::field('yearid', array_map(static fn($year) => $year->name, $catalog->years), (string) $yearid),
+            self::field('semester', $terms, $semester, 'catalogchooseterm'),
+            self::field('intake', $intakes, $intake),
+            self::field('major', $majors, $major, 'catalogall', $semester !== '' && !$majors ? 'catalognomajor' : ''),
+            self::field('subject', $subjects, $subject),
+        ];
+
+        $actions = [];
+        if (!$onhome && !$personal) {
+            $actionbar = new \core_course\output\category_action_bar($this->page, $root);
+            $actions = $actionbar->export_for_template($this);
+        }
+        return $this->render_from_template('theme_academi/tlu_catalog', [
+            'action' => $action->out(false),
+            'reset' => $reset->out(false),
+            'onhome' => $onhome,
+            'filters' => $filters,
+            'search' => !empty($actions['search']) ? $this->render_from_template('core/search_input', $actions['search']) : '',
+            'additionaloptions' => $actions['additionaloptions'] ?? '',
+            'hasactions' => !empty($actions['search']) || !empty($actions['additionaloptions']),
+            'hassemester' => $semester !== '',
+            'resulttitle' => get_string($current ? ($personal ? 'catalogmycurrentresults' : 'catalogcurrentresults') :
+                'catalogresults', 'theme_academi', $total),
+            'emptytext' => get_string($current && $personal && !$intake && $major === '' && $subject === '' ?
+                'catalogemptycurrent' : 'catalognomatch', 'theme_academi'),
+            'currentlink' => $currentlink,
+            'items' => $items,
+            'total' => $total,
+            'paging' => $this->paging_bar($total, $page, $pagesize, $url),
+            'other' => array_map(static fn($item) => [
+                'name' => $item->name,
+                'url' => new moodle_url('/course/index.php', ['categoryid' => $item->id]),
+            ], $catalog->other),
+            'hasother' => (bool) $catalog->other,
+        ]);
+    }
+
+    #[\Override]
+    public function coursecat_ajax() {
+        if (course_scope::is_personal()) {
+            $type = required_param('type', PARAM_INT);
+            if ($type !== self::COURSECAT_TYPE_COURSE) {
+                return '';
+            }
+            $courseid = required_param('courseid', PARAM_INT);
+            if (!isset(course_scope::personal_courses()[$courseid])) {
+                throw new \moodle_exception('invalidcourseid');
+            }
+        }
+        return parent::coursecat_ajax();
+    }
+
+    #[\Override]
+    public function search_courses($searchcriteria) {
+        if (!course_scope::is_personal()) {
+            return parent::search_courses($searchcriteria);
+        }
+        if (!isloggedin() || isguestuser()) {
+            return $this->notification(get_string('catalogloginrequired', 'theme_academi'), 'info');
+        }
+        $search = trim($searchcriteria['search'] ?? '');
+        $content = $this->course_search_form($search);
+        if (!$searchcriteria) {
+            return $content;
+        }
+        $matches = [];
+        $terms = preg_split('/\s+/u', $search, -1, PREG_SPLIT_NO_EMPTY);
+        if ($terms) {
+            foreach (course_scope::personal_courses() as $course) {
+                $name = \core_text::strtolower($course->fullname . ' ' . $course->shortname . ' ' . ($course->idnumber ?? ''));
+                foreach ($terms as $term) {
+                    if (!str_contains($name, \core_text::strtolower($term))) {
+                        continue 2;
+                    }
+                }
+                $matches[] = $course;
+            }
+        }
+        if (!$matches) {
+            return $content . $this->notification(get_string('catalognomatch', 'theme_academi'), 'info');
+        }
+        $pagesize = 20;
+        $page = min(max(0, optional_param('page', 0, PARAM_INT)), (int) floor((count($matches) - 1) / $pagesize));
+        $links = [];
+        foreach (array_slice($matches, $page * $pagesize, $pagesize) as $course) {
+            $links[] = html_writer::link(new moodle_url('/course/view.php', ['id' => $course->id]),
+                format_string($course->fullname, true, ['context' => context_course::instance($course->id)]));
+        }
+        return $content . html_writer::alist($links, ['class' => 'tlu-catalog-courses']) .
+            $this->paging_bar(count($matches), $page, $pagesize, new moodle_url('/course/search.php', ['search' => $search]));
+    }
+
+    /**
+     * Format a numeric intake or a postgraduate intake.
+     *
+     * @param string $intake Intake key.
+     * @return string
+     */
+    private static function intake_label(string $intake): string {
+        return $intake === 'graduate' ? get_string('cataloggraduate', 'theme_academi') :
+            get_string('catalogintakelabel', 'theme_academi', $intake);
+    }
+
+    /**
+     * Collect unique choices from the courses visible within the previous filters.
+     *
+     * @param array $rows Course rows in scope.
+     * @param string $key Metadata key.
+     * @return array
+     */
+    private static function labels(array $rows, string $key): array {
+        $labels = [];
+        foreach ($rows as $row) {
+            if ($row[$key] !== '') {
+                $labels[$row[$key]] = $row[$key];
+            }
+        }
+        uasort($labels, 'strnatcasecmp');
+        return $labels;
+    }
+
+    /**
+     * Prepare a dependent select for the template.
+     *
+     * @param string $name Form field name.
+     * @param array $labels Option labels by value.
+     * @param string $selected Selected value.
+     * @param string $emptylabel String key for the empty choice.
+     * @param string $note String key for an optional availability explanation.
+     * @return array
+     */
+    private static function field(
+        string $name,
+        array $labels,
+        string $selected,
+        string $emptylabel = 'catalogall',
+        string $note = '',
+    ): array {
+        $options = [];
+        if ($name !== 'yearid') {
+            $options[] = [
+                'value' => '', 'label' => get_string($emptylabel, 'theme_academi'), 'selected' => $selected === '',
+            ];
+        }
+        foreach ($labels as $value => $label) {
+            $options[] = ['value' => $value, 'label' => $label, 'selected' => (string) $value === $selected];
+        }
+        return [
+            'name' => $name,
+            'label' => get_string('catalogfilter_' . $name, 'theme_academi'),
+            'disabled' => !$labels,
+            'options' => $options,
+            'note' => $note ? get_string($note, 'theme_academi') : '',
+        ];
+    }
+
     /**
      * Call the frontpage slider js.
      * @param string $blockid
@@ -160,6 +457,21 @@ class course_renderer extends \core_course_renderer {
         $promotedtitle = theme_academi_lang($promotedtitle);
         $promotedcoursedesc = theme_academi_lang(theme_academi_get_setting('promotedcoursedesc'));
         $featuredids = theme_academi_get_setting('promotedcourses');
+        if (isloggedin() && !isguestuser()) {
+            $featured = [];
+            if ($pcoursestatus) {
+                foreach (array_unique(array_map('intval', explode(',', (string) $featuredids))) as $id) {
+                    $course = $DB->get_record('course', ['id' => $id, 'visible' => 1], 'id, category, fullname');
+                    if ($course && $course->id !== SITEID && core_course_category::get($course->category, IGNORE_MISSING)) {
+                        $featured[] = [
+                            'url' => new moodle_url('/course/view.php', ['id' => $course->id]),
+                            'name' => format_string($course->fullname, true, ['context' => context_course::instance($course->id)]),
+                        ];
+                    }
+                }
+            }
+            return $featured ? $this->render_from_template('theme_academi/tlu_featured', ['courses' => $featured]) : '';
+        }
         $promotedcontent = empty($promotedtitle) && empty($promotedcoursedesc) ? false : true;
         $blockisempty = empty($promotedtitle) && empty($promotedcoursedesc) && empty($featuredids) ? false : $pcoursestatus;
         $blocks = [];
@@ -253,15 +565,31 @@ class course_renderer extends \core_course_renderer {
         global $CFG, $SITE;
 
         $output = '';
+        $signedin = isloggedin() && !isguestuser();
         $themeblocks = new \theme_academi\academi_blocks();
         $beforelayout = [FRONTPAGEPROMOTEDCOURSE, FRONTPAGESITEFEATURES, FRONTPAGEMARKETINGSPOT];
         $afterlayout = [FRONTPAGEJUMBOTRON];
-        if (isloggedin() && !isguestuser() && isset($CFG->frontpageloggedin)) {
+        if ($signedin && isset($CFG->frontpageloggedin)) {
             $frontpagelayout = explode(",", $CFG->frontpageloggedin);
+            $afterlayout = array_merge($beforelayout, $afterlayout);
+            $beforelayout = [];
         } else {
             $frontpagelayout = explode(",", $CFG->frontpage);
         }
         $academifrontpagelayout = array_merge($beforelayout, $frontpagelayout, $afterlayout);
+        if (!$signedin) {
+            $academifrontpagelayout = array_diff($academifrontpagelayout, [
+                FRONTPAGEENROLLEDCOURSELIST,
+                FRONTPAGEALLCOURSELIST,
+                FRONTPAGECATEGORYNAMES,
+                FRONTPAGECATEGORYCOMBO,
+                FRONTPAGECOURSESEARCH,
+                FRONTPAGEPROMOTEDCOURSE,
+            ]);
+        } else if (course_scope::is_personal()) {
+            $academifrontpagelayout = array_diff($academifrontpagelayout, [FRONTPAGEALLCOURSELIST, FRONTPAGEPROMOTEDCOURSE]);
+        }
+        $catalogshown = false;
         foreach ($academifrontpagelayout as $a) {
             switch ($a) {
                 // Display the main part of the front page.
@@ -307,21 +635,34 @@ class course_renderer extends \core_course_renderer {
                     break;
 
                 case FRONTPAGECATEGORYNAMES:
-                    $output .= $this->frontpage_part(
-                        'skipcategories',
-                        'frontpage-category-names',
-                        get_string('categories'),
-                        $this->frontpage_categories_list()
-                    );
-                    break;
-
                 case FRONTPAGECATEGORYCOMBO:
-                    $output .= $this->frontpage_part(
-                        'skipcourses',
-                        'frontpage-category-combo',
-                        get_string('courses'),
-                        $this->frontpage_combo_list()
-                    );
+                    if ($catalogshown) {
+                        break;
+                    }
+                    $catalog = isloggedin() && !isguestuser() ? $this->render_academic_catalog(true) : null;
+                    if ($catalog !== null) {
+                        $output .= $this->frontpage_part(
+                            'skipacademycatalog',
+                            'frontpage-academic-catalog',
+                            get_string('catalogtitle', 'theme_academi'),
+                            $catalog,
+                        );
+                        $catalogshown = true;
+                    } else if ((string) $a === FRONTPAGECATEGORYNAMES) {
+                        $output .= $this->frontpage_part(
+                            'skipcategories',
+                            'frontpage-category-names',
+                            get_string('categories'),
+                            $this->frontpage_categories_list(),
+                        );
+                    } else {
+                        $output .= $this->frontpage_part(
+                            'skipcourses',
+                            'frontpage-category-combo',
+                            get_string('courses'),
+                            $this->frontpage_combo_list(),
+                        );
+                    }
                     break;
 
                 case FRONTPAGECOURSESEARCH:
@@ -340,7 +681,6 @@ class course_renderer extends \core_course_renderer {
                     $output .= $themeblocks->jumbotron();
                     break;
             }
-            $output .= '<br />';
         }
         return $output;
     }

@@ -29,6 +29,14 @@ require_once(dirname(__FILE__) . '/includes/homeslider.php');
 
 $PAGE->requires->css(new moodle_url('/theme/academi/style/slick.css'));
 $PAGE->requires->js_call_amd('theme_academi/frontpage', 'init');
+$homechart = $istluworkspace && \local_deptdashboard\local\dashboard::can_access_dashboard();
+if ($homechart) {
+    $PAGE->requires->css(new moodle_url('/local/deptdashboard/styles.css', ['rev' => theme_get_revision()]));
+    $templatecontext['tluhomechart'] = [
+        'url' => (new moodle_url('/local/deptdashboard/home_chart.php'))->out(false),
+        'reporturl' => (new moodle_url('/local/deptdashboard/index.php'))->out(false),
+    ];
+}
 $bodyattributes = $OUTPUT->body_attributes($extraclasses);
 // Jumbotron class.
 $jumbotronclass = (!empty(theme_academi_get_setting('jumbotronstatus'))) ? 'jumbotron-element' : '';
@@ -37,6 +45,7 @@ $templatecontext += $sliderconfig;
 $templatecontext += [
     'bodyattributes' => $bodyattributes,
     'jumbotronclass' => $jumbotronclass,
+    'tluhomeworkspace' => $istluworkspace,
 ];
 
 echo $OUTPUT->render_from_template('theme_academi/frontpage', $templatecontext);

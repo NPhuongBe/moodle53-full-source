@@ -56,7 +56,9 @@
     <div id="page-wrapper" class="d-print-block">
         {{{ output.standard_top_of_body_html }}}
         {{> theme_academi/header }}
-        {{> theme_academi/slideshow }}
+        {{^tluhomeworkspace}}
+            {{> theme_academi/slideshow }}
+        {{/tluhomeworkspace}}
         {{#courseindex}}
             {{< theme_boost/drawer }}
                 {{$id}}theme_boost-drawers-courseindex{{/id}}
@@ -150,6 +152,190 @@
                         </div>
                         {{/hasregionmainsettingsmenu}}
                         <section id="region-main" aria-label="{{#str}}content{{/str}}">
+                            {{#tluquicklinks}}
+                                {{> theme_academi/tlu_quicklinks }}
+                            {{/tluquicklinks}}
+
+                            {{#tluhomechart}}
+                                <section id="tlu-home-chart" class="local-deptdashboard-ratio-chart" aria-labelledby="tlu-home-chart-heading"
+                                        data-chart-url="{{url}}">
+                                    <h2 class="h5 mb-3" id="tlu-home-chart-heading">{{#str}}homechartheading, local_deptdashboard{{/str}}</h2>
+                                    <form class="d-flex flex-wrap align-items-end gap-3 mb-3" id="tlu-home-chart-filters">
+                                        <div class="position-relative">
+                                            <label for="tlu-home-datefrom" class="form-label">{{#str}}activitylogdatefrom, local_deptdashboard{{/str}}</label>
+                                            <div class="input-group">
+                                                <input id="tlu-home-datefrom" name="datefrom" class="form-control" type="text"
+                                                    placeholder="dd/mm/yyyy" maxlength="10" autocomplete="off" required>
+                                                <button class="btn btn-outline-secondary" type="button" data-date-field="datefrom" hidden
+                                                    aria-label="{{#str}}homechartopenfrom, local_deptdashboard{{/str}}">
+                                                    <span aria-hidden="true">{{#pix}}i/calendar, core{{/pix}}</span>
+                                                </button>
+                                            </div>
+                                            <input type="date" class="visually-hidden bottom-0 end-0" data-date-picker="datefrom" tabindex="-1" aria-hidden="true">
+                                        </div>
+                                        <div class="position-relative">
+                                            <label for="tlu-home-dateto" class="form-label">{{#str}}activitylogdateto, local_deptdashboard{{/str}}</label>
+                                            <div class="input-group">
+                                                <input id="tlu-home-dateto" name="dateto" class="form-control" type="text"
+                                                    placeholder="dd/mm/yyyy" maxlength="10" autocomplete="off" required>
+                                                <button class="btn btn-outline-secondary" type="button" data-date-field="dateto" hidden
+                                                    aria-label="{{#str}}homechartopento, local_deptdashboard{{/str}}">
+                                                    <span aria-hidden="true">{{#pix}}i/calendar, core{{/pix}}</span>
+                                                </button>
+                                            </div>
+                                            <input type="date" class="visually-hidden bottom-0 end-0" data-date-picker="dateto" tabindex="-1" aria-hidden="true">
+                                        </div>
+                                        <button type="submit" class="btn btn-primary">{{#str}}filter{{/str}}</button>
+                                        <button type="button" class="btn btn-outline-secondary" id="tlu-home-chart-reset">{{#str}}homechartreset, local_deptdashboard{{/str}}</button>
+                                    </form>
+                                    <p role="status" id="tlu-home-chart-status" class="mb-2" hidden></p>
+                                    <div id="tlu-home-chart-content" aria-busy="false">
+                                        <a href="{{reporturl}}">{{#str}}homechartdetails, local_deptdashboard{{/str}}</a>
+                                    </div>
+                                </section>
+                                {{#js}}
+                                require(['core/templates', 'core/str', 'core/chartjs'], function(Templates, Str, Chart) {
+                                    const section = document.getElementById('tlu-home-chart');
+                                    const content = document.getElementById('tlu-home-chart-content');
+                                    const form = document.getElementById('tlu-home-chart-filters');
+                                    const status = document.getElementById('tlu-home-chart-status');
+                                    const reset = document.getElementById('tlu-home-chart-reset');
+                                    const submit = form.querySelector('button[type=submit]');
+                                    const dateFields = ['datefrom', 'dateto'];
+                                    const displayDate = value => value ? value.split('-').reverse().join('/') : '';
+                                    const isoDate = value => {
+                                        if (!/^\d{2}\/\d{2}\/\d{4}$/.test(value)) {
+                                            return '';
+                                        }
+                                        const iso = value.split('/').reverse().join('-');
+                                        const date = new Date(iso + 'T00:00:00Z');
+                                        return Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== iso ? '' : iso;
+                                    };
+                                    dateFields.forEach(name => {
+                                        const field = form.elements[name];
+                                        const button = form.querySelector(`[data-date-field="${name}"]`);
+                                        const picker = form.querySelector(`[data-date-picker="${name}"]`);
+                                        if (typeof picker.showPicker !== 'function') {
+                                            return;
+                                        }
+                                        button.hidden = false;
+                                        button.addEventListener('click', () => {
+                                            picker.value = isoDate(field.value.trim());
+                                            picker.showPicker();
+                                        });
+                                        picker.addEventListener('change', () => {
+                                            field.value = displayDate(picker.value);
+                                            dateFields.forEach(key => form.elements[key].setCustomValidity(''));
+                                        });
+                                    });
+                                    const renderCharts = () => {
+                                        const styles = window.getComputedStyle(section);
+                                        const color = styles.getPropertyValue('--tlu-muted').trim() || '#52617a';
+                                        const grid = styles.getPropertyValue('--tlu-border').trim() || '#dae4f1';
+                                        const formatter = new Intl.NumberFormat(document.documentElement.lang);
+                                        content.querySelectorAll('canvas[data-chart]').forEach(canvas => {
+                                            const {type, labels, values, colors} = JSON.parse(canvas.dataset.chart);
+                                            const line = type === 'line';
+                                            const dataset = line ? {
+                                                borderColor: colors[0], borderWidth: 2, pointRadius: values.length === 1 ? 3 : 0,
+                                                pointHoverRadius: 4, tension: 0.12, cubicInterpolationMode: 'monotone',
+                                            } : {backgroundColor: colors, borderWidth: 0};
+                                            const options = {
+                                                responsive: true,
+                                                maintainAspectRatio: false,
+                                                animation: false,
+                                                plugins: {legend: {display: false}},
+                                                locale: document.documentElement.lang,
+                                            };
+                                            if (line) {
+                                                options.interaction = {mode: 'index', intersect: false};
+                                                options.scales = {
+                                                    x: {grid: {display: false}, ticks: {color, maxRotation: 0, autoSkip: true, maxTicksLimit: 5}},
+                                                    y: {beginAtZero: true, grid: {color}, ticks: {color, precision: 0, maxTicksLimit: 5}},
+                                                };
+                                            } else {
+                                                options.cutout = '72%';
+                                            }
+                                            new Chart(canvas, {type, data: {labels, datasets: [{data: values, ...dataset}]}, options});
+                                            const details = canvas.closest('section').querySelector('details');
+                                            details.addEventListener('toggle', () => {
+                                                const tableBody = details.querySelector('tbody');
+                                                if (!details.open || tableBody.rows.length) {
+                                                    return;
+                                                }
+                                                const rows = document.createDocumentFragment();
+                                                labels.forEach((label, index) => {
+                                                    const row = document.createElement('tr');
+                                                    const header = document.createElement('th');
+                                                    const cell = document.createElement('td');
+                                                    header.scope = 'row';
+                                                    header.textContent = label;
+                                                    cell.textContent = formatter.format(values[index]);
+                                                    row.append(header, cell);
+                                                    rows.append(row);
+                                                });
+                                                tableBody.append(rows);
+                                            });
+                                        });
+                                    };
+                                    const load = async (useDates) => {
+                                        const url = new URL(section.dataset.chartUrl);
+                                        if (useDates) {
+                                            for (const name of dateFields) {
+                                                const field = form.elements[name];
+                                                const value = isoDate(field.value.trim());
+                                                if (!value) {
+                                                    field.setCustomValidity(await Str.get_string('homechartdateformat', 'local_deptdashboard'));
+                                                    field.reportValidity();
+                                                    return;
+                                                }
+                                                url.searchParams.set(name, value);
+                                            }
+                                            if (url.searchParams.get('datefrom') > url.searchParams.get('dateto')) {
+                                                form.elements.dateto.setCustomValidity(await Str.get_string('homechartdateinvalid', 'local_deptdashboard'));
+                                                form.reportValidity();
+                                                return;
+                                            }
+                                        }
+                                        submit.disabled = reset.disabled = true;
+                                        content.setAttribute('aria-busy', 'true');
+                                        status.hidden = false;
+                                        status.textContent = await Str.get_string('homechartloading', 'local_deptdashboard');
+                                        try {
+                                            const response = await fetch(url, {headers: {'Accept': 'application/json'}});
+                                            if (!response.ok) {
+                                                throw new Error('Dashboard request failed');
+                                            }
+                                            const data = await response.json();
+                                            if (data.error || data.exception) {
+                                                throw new Error('Dashboard data unavailable');
+                                            }
+                                            const {html, js} = await Templates.renderForPromise('local_deptdashboard/home_chart_content', data);
+                                            content.querySelectorAll('canvas').forEach(canvas => Chart.getChart(canvas)?.destroy());
+                                            Templates.replaceNodeContents(content, html, js);
+                                            renderCharts();
+                                            dateFields.forEach(name => {
+                                                form.elements[name].value = displayDate(data[name]);
+                                                form.elements[name].setCustomValidity('');
+                                            });
+                                            status.hidden = true;
+                                        } catch (error) {
+                                            status.textContent = await Str.get_string('homechartfailed', 'local_deptdashboard');
+                                        } finally {
+                                            submit.disabled = reset.disabled = false;
+                                            content.setAttribute('aria-busy', 'false');
+                                        }
+                                    };
+                                    form.addEventListener('input', () => dateFields.forEach(name => form.elements[name].setCustomValidity('')));
+                                    form.addEventListener('submit', event => {
+                                        event.preventDefault();
+                                        load(true);
+                                    });
+                                    reset.addEventListener('click', () => load(false));
+                                    load(false);
+                                });
+                                {{/js}}
+                            {{/tluhomechart}}
 
                             {{#hasregionmainsettingsmenu}}
                                 <div class="region_main_settings_menu_proxy"></div>

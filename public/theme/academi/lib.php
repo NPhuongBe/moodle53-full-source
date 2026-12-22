@@ -281,6 +281,11 @@ function theme_academi_get_pre_scss($theme) {
     $helperobj = new theme_academi\helper();
     $scss .= $helperobj->load_bgimages($theme, $scss);
     $scss .= $helperobj->load_additional_scss_settings();
+    // TLU brand palette shared by headings, links and theme controls.
+    $scss .= '$primary: #1b4590; $secondary: #112b57;'
+        . '$primary_30: rgba(27, 69, 144, .3); $primary_50: rgba(27, 69, 144, .5);'
+        . '$primary_70: rgba(27, 69, 144, .7); $secondary_30: rgba(17, 43, 87, .3);'
+        . '$secondary_70: rgba(17, 43, 87, .7);';
     return $scss;
 }
 

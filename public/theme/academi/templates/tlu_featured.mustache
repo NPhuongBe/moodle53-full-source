@@ -1,0 +1,14 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+    @template theme_academi/tlu_featured
+    Example context (json):
+    {"courses": [{"name": "Calculus", "url": "/course/view.php?id=2"}]}
+}}
+<section class="tlu-featured" aria-labelledby="tlu-featured-title">
+    <h2 id="tlu-featured-title">{{#str}}tlufeatured, theme_academi{{/str}}</h2>
+    <ul>
+        {{#courses}}
+            <li><a href="{{url}}">{{{name}}}</a></li>
+        {{/courses}}
+    </ul>
+</section>

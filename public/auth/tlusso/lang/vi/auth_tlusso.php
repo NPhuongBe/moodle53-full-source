@@ -3,6 +3,7 @@
 $string['pluginname'] = 'Đăng nhập Microsoft TLU';
 $string['auth_tlussodescription'] = 'Đăng nhập bằng tài khoản Microsoft của trường và liên kết với tài khoản Moodle.';
 $string['loginbutton'] = 'Đăng nhập bằng Microsoft TLU';
+$string['providername'] = 'Microsoft TLU';
 $string['setup'] = 'Đăng ký ứng dụng Web, Single tenant trong Microsoft Entra ID. Cấp quyền Microsoft Graph User.Read dạng Delegated. Redirect URI: {$a}. Người dùng đã đăng nhập có thể liên kết tại /auth/tlusso/link.php.';
 $string['tenantid'] = 'Directory (tenant) ID';
 $string['tenantid_desc'] = 'UUID của thư mục Microsoft Entra trên trang tổng quan ứng dụng.';

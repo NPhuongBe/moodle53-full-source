@@ -28,6 +28,22 @@ require_once($CFG->libdir . '/behat/lib.php');
 require_once($CFG->dirroot . '/course/lib.php');
 require_once(dirname(__FILE__) . '/themedata.php');
 
+$istluworkspace = isloggedin() && !isguestuser() && $PAGE->pagelayout !== 'login';
+if ($istluworkspace) {
+    $PAGE->requires->css(new moodle_url('/theme/academi/tlu-workspace.css', ['rev' => theme_get_revision()]));
+    $templatecontext['themestyleheader'] = false;
+    $sitelogo = $OUTPUT->get_logo_url(240, 100);
+    if ($sitelogo) {
+        $templatecontext['logourl'] = $sitelogo->out(false);
+    }
+    $templatecontext['showlogo'] = true;
+    $templatecontext['showsitename'] = false;
+    $templatecontext['tluquicklinks'] = in_array($PAGE->pagelayout, ['frontpage', 'mydashboard'], true);
+    if (current_language() === 'vi' && $PAGE->course->format === 'topics' && !$PAGE->user_is_editing()) {
+        $PAGE->requires->js(new moodle_url('/theme/academi/tlu-vi-topics.js', ['rev' => theme_get_revision()]));
+    }
+}
+
 // Add block button in editing mode.
 $addblockbutton = $OUTPUT->addblockbutton();
 
@@ -44,6 +60,9 @@ if (defined('BEHAT_SITE_RUNNING') && get_user_preferences('behat_keep_drawer_clo
 }
 
 $extraclasses = ['uses-drawers'];
+if ($istluworkspace) {
+    $extraclasses[] = 'tlu-workspace';
+}
 if ($courseindexopen) {
     $extraclasses[] = 'drawer-open-index';
 }
@@ -58,7 +77,7 @@ if (!$courseindex) {
     $courseindexopen = false;
 }
 
-$themestyleheader = theme_academi_get_setting('themestyleheader');
+$themestyleheader = $templatecontext['themestyleheader'];
 $extraclasses[] = ($themestyleheader) ? 'theme-based-header' : 'moodle-based-header';
 
 $forceblockdraweropen = $OUTPUT->firstview_fakeblocks();
@@ -75,6 +94,31 @@ if ($PAGE->has_secondary_navigation()) {
     }
 }
 
+if ($istluworkspace) {
+    if (\local_deptdashboard\local\activity_log::is_admin() || \local_deptdashboard\local\activity_log::teaching_courses()) {
+        $logurl = new moodle_url('/local/deptdashboard/logs.php');
+        $loglink = $PAGE->primarynav->add(get_string('activitylog', 'local_deptdashboard'), $logurl,
+            navigation_node::TYPE_CUSTOM, null, 'tlu-activity-log');
+        if ($PAGE->url->compare($logurl, URL_MATCH_BASE)) {
+            $loglink->make_active();
+        }
+    }
+    $catalogurl = new moodle_url('/course/index.php');
+    $cataloglink = $PAGE->primarynav->add(
+        get_string('catalogtitle', 'theme_academi'),
+        $catalogurl,
+        navigation_node::TYPE_CUSTOM,
+        null,
+        'tlu-catalog',
+    );
+    if ($PAGE->url->compare($catalogurl, URL_MATCH_BASE)) {
+        $homeitem = $PAGE->primarynav->get('home');
+        if ($homeitem) {
+            $homeitem->isactive = false;
+        }
+        $cataloglink->make_active();
+    }
+}
 $primary = new core\navigation\output\primary($PAGE);
 $renderer = $PAGE->get_renderer('core');
 $primarymenu = $primary->export_for_template($renderer);

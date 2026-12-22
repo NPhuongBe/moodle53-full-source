@@ -26,7 +26,7 @@ class auth_plugin_tlusso extends auth_plugin_base {
         if (!\auth_tlusso\login::configured()) {
             return [];
         }
-        return [['name' => get_string('loginbutton', 'auth_tlusso'),
+        return [['name' => get_string('providername', 'auth_tlusso'),
             'url' => new moodle_url('/auth/tlusso/login.php')]];
     }
 }

@@ -1,0 +1,176 @@
+/* TLU sign-in. Moodle supplies the form and authentication options. */
+#page-login-index #page-wrapper {
+    margin-top: 0;
+}
+
+#page.tlu-login {
+    --tlu-blue: #1b4590;
+    --tlu-navy: #112b57;
+    --tlu-red: #a51c21;
+    --tlu-line: #dce5f2;
+    background: #f2f5fa;
+    color: var(--tlu-navy);
+    display: grid;
+    margin: 0;
+    min-height: 100vh;
+    padding: clamp(1rem, 2.5vw, 2rem);
+    place-items: center;
+}
+
+.tlu-login-grid {
+    background: #fff;
+    border: 1px solid var(--tlu-line);
+    border-radius: 1.35rem;
+    box-shadow: 0 24px 70px rgba(17, 43, 87, .10);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+    margin: auto;
+    max-width: 74rem;
+    overflow: hidden;
+    width: 100%;
+}
+
+.tlu-login-brand {
+    align-content: center;
+    background:
+        repeating-radial-gradient(ellipse at 110% 110%, transparent 0 39px, rgba(255, 255, 255, .14) 40px 41px, transparent 42px 75px),
+        linear-gradient(145deg, #112b57 8%, #1b4590 72%, #315db0);
+    color: #fff;
+    display: grid;
+    min-width: 0;
+    padding: clamp(2rem, 5vw, 5rem);
+}
+
+.tlu-login-brand-content::before {
+    background: #f2787c;
+    border-radius: 1rem;
+    content: "";
+    display: block;
+    height: .25rem;
+    margin-bottom: 1.25rem;
+    width: 2.75rem;
+}
+
+.tlu-login-logo {
+    background: #fff;
+    border-radius: .75rem;
+    box-sizing: border-box;
+    display: block;
+    height: auto;
+    margin: 0 0 1.4rem;
+    padding: clamp(.65rem, 1.5vw, 1rem);
+    width: min(100%, 22rem);
+}
+
+.tlu-login-brand h2 {
+    color: #fff;
+    font-size: clamp(2rem, 4.35vw, 3.7rem);
+    font-weight: 750;
+    letter-spacing: -.035em;
+    line-height: 1.12;
+    margin: 0 0 1rem;
+}
+
+.tlu-login-description {
+    color: #e6efff;
+    font-size: 1.05rem;
+    line-height: 1.6;
+    margin: 0;
+    max-width: 29ch;
+}
+
+.tlu-login-description a {
+    color: #fff;
+    text-decoration: underline;
+}
+
+.tlu-login #region-main.tlu-login-main {
+    display: grid;
+    min-width: 0;
+    padding: clamp(1.25rem, 2.4vw, 2.5rem) clamp(1.25rem, 4.3vw, 3.8rem);
+    place-items: center;
+}
+
+.tlu-login-card {
+    max-width: 26rem;
+    min-width: 0;
+    width: 100%;
+}
+
+.tlu-login-card #loginlogo {
+    display: none !important;
+}
+
+.tlu-login-card :is(h1, h2) {
+    color: var(--tlu-navy);
+    font-weight: 750;
+}
+
+.tlu-login-card a {
+    color: var(--tlu-blue);
+}
+
+.tlu-login-card .form-control {
+    border-color: #9eb0cd;
+    min-height: 2.8rem;
+}
+
+.tlu-login-card .login-form-submit .btn {
+    --bs-btn-bg: var(--tlu-blue);
+    --bs-btn-border-color: var(--tlu-blue);
+    --bs-btn-hover-bg: var(--tlu-navy);
+    --bs-btn-hover-border-color: var(--tlu-navy);
+    --bs-btn-active-bg: var(--tlu-navy);
+    --bs-btn-active-border-color: var(--tlu-navy);
+    background-color: var(--tlu-blue);
+    color: #fff;
+    min-height: 2.8rem;
+}
+
+.tlu-login-card .login-form-submit .btn:is(:hover, :focus, :active) {
+    background-color: var(--tlu-navy);
+    color: #fff;
+}
+
+.tlu-login-card .login-identityprovider-btn {
+    border-color: #9eb0cd;
+    color: var(--tlu-navy);
+    min-height: 2.65rem;
+}
+
+.tlu-login-card a.login-identityprovider-btn[href$="/auth/tlusso/login.php"] {
+    background: #eef4ff;
+    border-color: #9eb0cd;
+    color: var(--tlu-navy);
+    font-weight: 650;
+    min-height: 2.8rem;
+}
+
+.tlu-login-card a.login-identityprovider-btn[href$="/auth/tlusso/login.php"]:is(:hover, :focus-visible) {
+    background: #dce9fc;
+    color: var(--tlu-navy);
+}
+
+.tlu-login-card :is(.login-separator, .login-languagemenu).my-5 {
+    margin-block: 1rem !important;
+}
+
+.tlu-login-card :focus-visible {
+    outline: 2px solid var(--tlu-blue);
+    outline-offset: 2px;
+}
+
+@media (max-width: 768px) {
+    .tlu-login-grid {
+        grid-template-columns: minmax(0, 1fr);
+        max-width: 36rem;
+    }
+
+    .tlu-login-brand {
+        padding: 1.35rem;
+    }
+
+    .tlu-login-brand h2 {
+        font-size: clamp(1.6rem, 5vw, 2.35rem);
+    }
+}

@@ -1,0 +1,613 @@
+/* Shared styling for authenticated Academi pages. */
+body.tlu-workspace {
+    --tlu-primary: #1b4590;
+    --tlu-heading: #112b57;
+    --tlu-accent: #a51c21;
+    --tlu-canvas: #f2f5fa;
+    --tlu-panel: #fff;
+    --tlu-border: #dae4f1;
+    --tlu-selected: #e7effb;
+    --tlu-text: #334155;
+    --tlu-muted: #52617a;
+    --tlu-hover: #f0f5fc;
+    --tlu-selected-hover: #d8e6fa;
+    color: var(--tlu-text);
+    background-color: var(--tlu-canvas);
+    font-family: system-ui, "Segoe UI", sans-serif;
+}
+
+body.tlu-workspace[data-bs-theme="dark"],
+[data-bs-theme="dark"] body.tlu-workspace {
+    --tlu-primary: #9abcf8;
+    --tlu-heading: #e5efff;
+    --tlu-accent: #ff9b9f;
+    --tlu-canvas: #141e2e;
+    --tlu-panel: #1d2a3e;
+    --tlu-border: #354760;
+    --tlu-selected: #293e5d;
+    --tlu-text: #d6e1ef;
+    --tlu-muted: #afbdd2;
+    --tlu-hover: #24354d;
+    --tlu-selected-hover: #344e72;
+}
+
+.tlu-workspace #page :is(h1, h2, h3, h4, h5, h6, .card-title):not(:where(#page-footer *)) {
+    color: var(--tlu-heading);
+}
+
+.tlu-workspace #page a:not(:where(.btn, .badge, .page-link, .dropdown-item, #page-footer *, .courseindex *, .secondary-navigation *)) {
+    color: var(--tlu-primary);
+}
+
+.tlu-workspace #page a:not(:where(.btn, .badge, .page-link, .dropdown-item, #page-footer *, .courseindex *, .secondary-navigation *)):hover {
+    color: var(--tlu-heading);
+}
+
+.tlu-workspace #header {
+    background-color: var(--tlu-panel) !important;
+    border-bottom: 1px solid var(--tlu-border);
+    box-shadow: 0 2px 10px rgba(17, 43, 87, .07);
+}
+
+.tlu-workspace #header .navbar-brand .logo img {
+    height: auto;
+    max-height: 2.45rem;
+    max-width: 7.75rem;
+    object-fit: contain;
+}
+
+.tlu-workspace #header .navbar-brand:has(.logo) {
+    background-color: #fff;
+    border-radius: .35rem;
+    padding: .12rem .3rem;
+}
+
+.tlu-workspace #header .primary-navigation .nav-link {
+    color: var(--tlu-heading);
+    font-weight: 650;
+}
+
+.tlu-workspace #header :is(.navbar-toggler, .nav-link, .usermenu-container button) {
+    min-height: 44px;
+}
+
+.tlu-workspace #header .tlu-navbar-tools:has(.editmode-switch-form, .popover-region-toggle) {
+    align-self: center;
+    background-color: #1b4590;
+    border-radius: .65rem;
+    color: #fff;
+    margin-inline: .35rem;
+    padding-inline: .25rem;
+}
+
+.tlu-workspace #header .tlu-navbar-tools > .divider {
+    display: none;
+}
+
+.tlu-workspace #header .tlu-navbar-tools .editmode-switch-form {
+    margin-inline-end: .4rem;
+}
+
+.tlu-workspace #header .tlu-navbar-tools :is(.mds-switch-label, .popover-region-toggle) {
+    color: #fff;
+}
+
+.tlu-workspace #header .tlu-navbar-tools .popover-region-toggle {
+    border-radius: .4rem;
+}
+
+.tlu-workspace #header .tlu-navbar-tools .popover-region-toggle img.icon {
+    filter: brightness(0) invert(1);
+}
+
+.tlu-workspace #header .tlu-navbar-tools .popover-region-toggle:is(:hover, :focus-visible) {
+    background-color: #112b57;
+    color: #fff;
+}
+
+.tlu-workspace #header .tlu-navbar-tools :is(.popover-region-toggle, .mds-switch-control):focus-visible,
+.tlu-workspace #header .tlu-navbar-tools .mds-switch-input:focus-visible + .mds-switch-control {
+    outline: 2px solid #fff;
+    outline-offset: -2px;
+}
+
+.tlu-workspace .drawer-primary .list-group-item-action {
+    background-color: var(--tlu-panel) !important;
+    border-color: var(--tlu-border);
+    color: var(--tlu-text);
+    min-height: 44px;
+}
+
+.tlu-workspace .drawer-primary .list-group-item-action:is(:hover, :focus-visible) {
+    background-color: var(--tlu-hover) !important;
+    color: var(--tlu-heading);
+}
+
+.tlu-workspace .drawer-primary .list-group-item-action.active {
+    background-color: var(--tlu-selected) !important;
+    border-inline-start: 3px solid var(--tlu-accent);
+    color: var(--tlu-heading);
+}
+
+.tlu-workspace #header .primary-navigation .nav-link:is(:hover, :focus, .focus, [aria-expanded="true"]) {
+    background-color: var(--tlu-hover);
+    color: var(--tlu-heading);
+}
+
+.tlu-workspace #header .primary-navigation .nav-link:is(.active, .mds-nav-pill--selected, [aria-current="page"]) {
+    background-color: var(--tlu-selected);
+    border-bottom-color: var(--tlu-accent);
+    color: var(--tlu-primary);
+}
+
+.tlu-workspace #header .primary-navigation .nav-link:active {
+    background-color: var(--tlu-selected-hover);
+    color: var(--tlu-heading);
+}
+
+.tlu-workspace #header .primary-navigation .nav-link:focus-visible {
+    box-shadow: none;
+    outline: 2px solid var(--tlu-primary);
+    outline-offset: -4px;
+}
+
+.tlu-workspace #topofscroll.main-inner {
+    background-color: transparent;
+}
+
+.tlu-workspace.tlu-catalog-page #page.drawers #topofscroll.main-inner {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 88rem;
+    margin-inline: auto;
+    padding-inline: clamp(.75rem, 3vw, 2rem);
+}
+
+.tlu-workspace.pagelayout-frontpage #page.drawers #topofscroll.main-inner {
+    box-sizing: border-box;
+    margin-inline: auto;
+    max-width: 88rem;
+    padding: clamp(1rem, 2.5vw, 2rem) clamp(.85rem, 3vw, 2rem) 0;
+}
+
+.tlu-workspace.pagelayout-frontpage #page #region-main {
+    padding: clamp(.9rem, 2vw, 1.65rem);
+}
+
+.tlu-workspace.pagelayout-frontpage #page #courseformat-frontpage-main-topic {
+    max-width: none;
+    margin-inline: 0;
+}
+
+.tlu-workspace.pagelayout-frontpage #courseformat-frontpage-main-topic .frontpage.section-list {
+    padding-inline: 0;
+    margin-inline: 0;
+}
+
+.tlu-workspace #page :is(#frontpage-academic-catalog, .tlu-featured) > h2 {
+    font-size: clamp(1.35rem, 2vw, 1.75rem);
+    font-weight: 750;
+    margin-block-end: .85rem;
+}
+
+.tlu-workspace:is(.pagelayout-frontpage, .pagelayout-mydashboard, .pagelayout-mycourses, .pagelayout-course) #page-header {
+    background: linear-gradient(115deg, var(--tlu-panel), var(--tlu-selected));
+    border: 1px solid var(--tlu-border);
+    border-inline-start: .25rem solid var(--tlu-accent);
+    border-radius: .85rem;
+    color: var(--tlu-heading);
+    margin-block: .65rem 1rem;
+    max-width: none;
+    padding: clamp(.7rem, 2vw, 1.4rem);
+}
+
+.tlu-workspace #page-header :is(h1, h2) {
+    color: var(--tlu-heading);
+    font-weight: 750;
+    overflow-wrap: anywhere;
+}
+
+.tlu-workspace #page #region-main {
+    background-color: var(--tlu-panel);
+    border: 1px solid var(--tlu-border);
+    border-radius: .85rem;
+}
+
+.tlu-workspace .secondary-navigation .moremenu {
+    background-color: var(--tlu-panel);
+    border-radius: .65rem;
+}
+
+.tlu-workspace #page .secondary-navigation .moremenu .nav-tabs .nav-item {
+    background: transparent;
+}
+
+/* Keep the tab label and its background together across navigation states. */
+.tlu-workspace #page .secondary-navigation .moremenu .nav-tabs .nav-item > .nav-link {
+    background: var(--tlu-panel);
+    border-color: transparent;
+    border-radius: .45rem;
+    color: var(--tlu-text);
+}
+
+.tlu-workspace #page .secondary-navigation .moremenu .nav-tabs .nav-item > .nav-link:is(:hover, :focus-visible) {
+    background: var(--tlu-hover);
+    color: var(--tlu-heading);
+}
+
+.tlu-workspace #page .secondary-navigation .moremenu .nav-tabs .nav-item > .nav-link:is(.active, [aria-current="page"], [aria-current="true"], [aria-selected="true"]) {
+    background: var(--tlu-selected);
+    border-block-end-color: var(--tlu-accent);
+    color: var(--tlu-heading);
+    font-weight: 650;
+}
+
+.tlu-workspace #page .secondary-navigation .moremenu .nav-tabs .nav-item > .nav-link:focus-visible {
+    outline: 2px solid var(--tlu-primary);
+    outline-offset: -2px;
+}
+
+.tlu-workspace #page .secondary-navigation .moremenu .nav-tabs .dropdownmoremenu .dropdown-menu {
+    background: var(--tlu-panel);
+    border-color: var(--tlu-border);
+}
+
+.tlu-workspace #page .secondary-navigation .moremenu .dropdown-item {
+    color: var(--tlu-text);
+}
+
+.tlu-workspace #page .secondary-navigation .moremenu .dropdown-item:is(:hover, :focus-visible, .active, [aria-current="true"]) {
+    background: var(--tlu-selected);
+    color: var(--tlu-heading);
+}
+
+.tlu-workspace :is([data-region="course-content"] .course-section, .courseindex, .block.card, .course-card) {
+    background-color: var(--tlu-panel);
+    border-color: var(--tlu-border);
+    border-radius: .7rem;
+}
+
+.tlu-workspace .block.card,
+.tlu-workspace .course-card {
+    box-shadow: 0 2px 7px rgba(17, 43, 87, .05);
+}
+
+.tlu-workspace #page :is(.block .card-title, .course-section .sectionname) {
+    color: var(--tlu-heading);
+    font-weight: 700;
+}
+
+.tlu-workspace #page :is(.course-card a.coursename, .coursebox .coursename a, .course-section .sectionname a) {
+    color: var(--tlu-primary);
+}
+
+.tlu-workspace #page .drawer-toggles .drawer-toggler button,
+.tlu-workspace #page button.btn-footer-popover {
+    background-color: #1b4590;
+    color: #fff;
+}
+
+.tlu-workspace #page .drawer-toggles .drawer-toggler button:hover,
+.tlu-workspace #page button.btn-footer-popover:hover {
+    background-color: #112b57;
+}
+
+.tlu-workspace .drawer .drawercontent .courseindex .courseindex-item {
+    --tlu-index-color: var(--tlu-text);
+    /* Academi applies a separate fill to nested current items and hovered links. */
+    background: var(--tlu-index-surface, transparent) !important;
+    border-color: transparent;
+    border-inline-start: 3px solid var(--tlu-index-marker, transparent) !important;
+    border-radius: .45rem;
+    color: var(--tlu-index-color);
+    min-height: 2.5rem;
+}
+
+.tlu-workspace .drawer .drawercontent .courseindex .courseindex-item.dimmed {
+    --tlu-index-color: var(--tlu-muted);
+}
+
+.tlu-workspace .drawer .drawercontent .courseindex .courseindex-item:is(:hover, :focus-within) {
+    --tlu-index-surface: var(--tlu-hover);
+}
+
+.tlu-workspace .drawer .drawercontent .courseindex .courseindex-item.pageitem {
+    --tlu-index-surface: var(--tlu-selected);
+    --tlu-index-marker: var(--tlu-accent);
+    --tlu-index-color: var(--tlu-heading);
+    font-weight: 650;
+}
+
+.tlu-workspace .drawer .drawercontent .courseindex .courseindex-item.pageitem:is(:hover, :focus-within) {
+    --tlu-index-surface: var(--tlu-selected-hover);
+}
+
+.tlu-workspace .drawer .drawercontent .courseindex .courseindex-item :is(.courseindex-link, .courseindex-chevron) {
+    background: transparent !important;
+    color: var(--tlu-index-color, var(--tlu-text));
+}
+
+.tlu-workspace .drawer .drawercontent .courseindex .courseindex-link:hover {
+    text-decoration: underline;
+    text-underline-offset: .17em;
+}
+
+.tlu-workspace .drawer .drawercontent .courseindex :is(.courseindex-item, .courseindex-link, .courseindex-chevron):focus-visible {
+    outline: 2px solid var(--tlu-primary);
+    outline-offset: -2px;
+    border-radius: .3rem;
+}
+
+.tlu-workspace #page .btn-primary {
+    background-color: #1b4590;
+    border-color: #1b4590;
+    color: #fff;
+}
+
+.tlu-workspace #page .btn-primary:is(:hover, :focus, :active) {
+    background-color: #112b57;
+    border-color: #112b57;
+    color: #fff;
+}
+
+.tlu-workspace :is(#header, #page) :is(button, a, input, select, textarea):focus-visible {
+    outline: 2px solid var(--tlu-primary);
+    outline-offset: 2px;
+}
+
+.tlu-quicklinks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .55rem;
+    margin: 0 0 1rem;
+}
+
+.tlu-quicklinks a {
+    align-items: center;
+    background-color: var(--tlu-panel);
+    border: 1px solid var(--tlu-border);
+    border-radius: .6rem;
+    color: var(--tlu-primary);
+    display: inline-flex;
+    font-weight: 650;
+    gap: .35rem;
+    min-height: 2.65rem;
+    padding: .45rem .8rem;
+    text-decoration: none;
+}
+
+.tlu-quicklinks a:hover {
+    background-color: var(--tlu-selected);
+    color: var(--tlu-heading);
+}
+
+.tlu-quicklinks .icon {
+    margin: 0;
+}
+
+.tlu-catalog {
+    container: tlu-catalog / inline-size;
+    display: grid;
+    gap: 1rem;
+    scroll-margin-top: 5rem;
+}
+
+.tlu-catalog-filters {
+    background: var(--tlu-canvas);
+    border: 1px solid var(--tlu-border);
+    border-radius: .8rem;
+    display: grid;
+    align-items: start;
+    column-gap: 1.5rem;
+    row-gap: 1.25rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: clamp(1rem, 2vw, 1.75rem);
+}
+
+.tlu-catalog-field {
+    min-width: 0;
+}
+
+.tlu-catalog-field label {
+    color: var(--tlu-heading);
+    display: block;
+    font-weight: 650;
+    font-size: .95rem;
+    margin-bottom: .55rem;
+}
+
+.tlu-workspace #page .tlu-catalog-field select.form-select {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    height: 3rem;
+    margin: 0;
+    padding: .65rem 2.5rem .65rem .85rem;
+    border: 1px solid #9bacc6;
+    border-radius: .5rem;
+    background-color: var(--tlu-panel);
+    color: var(--tlu-heading);
+    font-size: 1rem;
+}
+
+.tlu-workspace #page .tlu-catalog-field select:disabled {
+    background-color: var(--tlu-selected);
+    opacity: 1;
+    color: var(--tlu-text);
+}
+
+.tlu-catalog-field .form-text {
+    display: block;
+    line-height: 1.5;
+    margin-top: .5rem;
+    font-size: .85rem;
+    color: var(--tlu-text);
+}
+
+.tlu-catalog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .55rem;
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--tlu-border);
+    padding-top: 1rem;
+}
+
+.tlu-workspace #page .tlu-catalog-actions .btn-outline-secondary {
+    background: var(--tlu-panel);
+    border: 1px solid #9bacc6;
+    color: var(--tlu-heading);
+}
+
+.tlu-workspace #page .tlu-catalog-actions .btn-outline-secondary:hover {
+    background: var(--tlu-selected);
+}
+
+@container tlu-catalog (min-width: 46rem) {
+    .tlu-catalog-filters {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@container tlu-catalog (min-width: 68rem) {
+    .tlu-catalog-filters {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+}
+
+@container tlu-catalog (max-width: 31rem) {
+    .tlu-catalog-filters {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.tlu-catalog h2 {
+    color: var(--tlu-heading);
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+.tlu-catalog-status,
+.tlu-catalog-other {
+    background: var(--tlu-canvas);
+    border-radius: .6rem;
+    margin: 0;
+    padding: .85rem 1rem;
+}
+
+.tlu-catalog-courses {
+    display: grid;
+    gap: .55rem;
+    list-style: none;
+    margin: 0 0 .8rem;
+    padding: 0;
+}
+
+.tlu-catalog-courses li {
+    border: 1px solid var(--tlu-border);
+    border-radius: .6rem;
+    min-width: 0;
+}
+
+.tlu-workspace #page .tlu-catalog-courses .tlu-catalog-course-row {
+    align-items: center;
+    border-radius: inherit;
+    color: var(--tlu-primary);
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem .8rem;
+    min-height: 3rem;
+    padding: .8rem .9rem;
+    text-decoration: none;
+}
+
+.tlu-workspace #page .tlu-catalog-courses li a:is(:hover, :focus-visible) {
+    background: var(--tlu-hover);
+    color: var(--tlu-heading);
+}
+
+.tlu-catalog-courses .tlu-course-name {
+    flex: 1 1 min(100%, 18rem);
+    font-weight: 650;
+    overflow-wrap: anywhere;
+}
+
+.tlu-catalog-courses .tlu-course-meta {
+    background: var(--tlu-selected);
+    border-radius: .4rem;
+    color: var(--tlu-text);
+    font-size: .85rem;
+    padding: .1rem .45rem;
+}
+
+.tlu-workspace #page .tlu-featured,
+.tlu-workspace #page #frontpage-academic-catalog {
+    margin-block: 1.25rem 2rem;
+}
+
+.tlu-featured ul {
+    display: grid;
+    gap: .65rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+    list-style: none;
+    padding: 0;
+}
+
+.tlu-workspace #page .tlu-featured a {
+    align-items: center;
+    background: var(--tlu-panel);
+    border: 1px solid var(--tlu-border);
+    border-radius: .6rem;
+    display: flex;
+    font-weight: 650;
+    height: 100%;
+    min-height: 3rem;
+    overflow-wrap: anywhere;
+    padding: .75rem 1rem;
+}
+
+.tlu-workspace #page .tlu-featured a:is(:hover, :focus-visible) {
+    background: var(--tlu-hover);
+}
+
+@media (max-width: 767px) {
+    .tlu-workspace #header .primary-navigation {
+        display: none;
+    }
+
+    .tlu-workspace #page #region-main {
+        padding-inline: clamp(.65rem, 3vw, 1rem);
+    }
+
+    .tlu-workspace #page-header h1 {
+        font-size: clamp(1.45rem, 5vw, 2rem);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tlu-workspace #header .nav-link,
+    .tlu-workspace .drawer,
+    .tlu-workspace .tlu-catalog :is(a, button) {
+        transition: none;
+    }
+}
+
+.tlu-catalog-tools {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .65rem;
+}
+
+@media (max-width: 575px) {
+    .tlu-workspace #header .navbar-brand .logo img {
+        max-width: 5.25rem;
+    }
+
+    .tlu-quicklinks {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+    }
+}

@@ -6,6 +6,7 @@ Plugin local cho Moodle 5.3 staging tại `127.0.0.1:8082`.
 
 - Block quản lý hiển thị trên trang chủ LMS và Dashboard cá nhân. Quản trị viên xem được toàn trường; Trưởng bộ môn được cấp `local/deptdashboard:view` ở danh mục bộ môn chỉ thấy bộ môn đó; lãnh đạo được cấp `local/deptdashboard:viewall` ở ngữ cảnh hệ thống có thể xem toàn trường hoặc chọn từng bộ môn. Giáo viên và sinh viên thông thường không có các quyền này.
 - Chọn năm học sẽ tự cập nhật danh sách lớp và KPI trong đúng năm đó; không tải lẫn lớp của các năm khác. Có thể xem cả năm hoặc chọn thêm học kỳ; nhãn học kỳ hiển thị khoảng ngày đọc từ các lớp trong danh mục.
+- Chế độ toàn trường lấy lớp trong cây của năm học hoặc học kỳ đã chọn, kể cả lớp nằm trực tiếp dưới khóa, giai đoạn hoặc học kỳ. Danh sách bộ môn vẫn dựa trên các danh mục bộ môn và quyền được cấp. Giảng viên trong báo cáo toàn trường được xác định từ vai trò giảng dạy trong phạm vi lớp đã chọn.
 - Phạm vi Trưởng bộ môn được chuẩn hóa theo tên bộ môn và áp dụng cho các danh mục cùng tên ở mọi khóa trong năm đã chọn; các bộ môn/khoa khác không xuất hiện trong lựa chọn hoặc số liệu.
 - KPI có tỷ lệ hoạt động/đăng ký hoặc số lớp đủ điều kiện trên tổng số. Bỏ chỉ số online 5 phút.
 - Đếm lớp học phần, lớp có role Teacher/Editing teacher, giảng viên khớp trường Bộ môn có sự kiện Teaching và sinh viên có sự kiện Participating trong năm/học kỳ đang chọn. Sự kiện chỉ đọc/xem (CRUD `r`) không tính hoạt động dạy/học.
@@ -22,6 +23,34 @@ Plugin local cho Moodle 5.3 staging tại `127.0.0.1:8082`.
 - Moodle core standard log không phân biệt đáng tin cậy một file đã được tải xuống hay chỉ được mở/xem. Plugin không hiển thị lượt tải như số đã xác minh. Muốn đếm tải chính xác cần thiết kế luồng tải có tracking được trường duyệt hoặc hệ thống tài liệu cung cấp log.
 - Role giảng viên/sinh viên phải dùng archetype Moodle tương ứng (`editingteacher`/`teacher`, `student`) để phép đếm không bỏ sót.
 - “Lớp đủ 3 nhóm tài liệu” hiện có nghĩa là cả ba mục checklist đã được gắn. Tổng tệp học liệu chỉ đếm hoạt động Tệp/Thư mục đang hiển thị, không tự phân loại tệp vào ba nhóm. Trường cần duyệt lại danh mục và quy tắc bắt buộc trước khi dùng báo cáo chính thức.
+
+## Kiểm tra kết nối myTLU
+
+Tài khoản quản trị có thể mở **Quản trị hệ thống → Báo cáo → Kết nối myTLU** để kiểm tra kết nối và xem trước tối đa 50 sinh viên của một lớp. Bảng hiển thị mã sinh viên, họ tên và trạng thái có email. Máy chủ đọc thông tin xác thực từ biến môi trường. Trên môi trường thử nghiệm dùng token tạm thời, có thể đặt `$CFG->local_deptdashboard_mytlu_token_file` trong cấu hình Moodle trỏ tới tệp token ngoài thư mục web.
+
+Từ thư mục mã nguồn Moodle, dùng PHP của máy chủ để chạy lệnh kiểm tra. Lưu thông tin xác thực ở tệp riêng bên ngoài thư mục web và Git, mỗi tệp chứa một giá trị trên một dòng.
+
+```powershell
+php public/local/deptdashboard/cli/mytlu_check.php --secret-file="C:\Private\mytlu-client-secret.txt"
+```
+
+`--secret-file` dùng `client_secret` của `lms-integration`. Nếu chỉ có access token tạm thời, dùng `--token-file` với tệp chứa token. Máy chủ cũng có thể cấp thông tin xác thực qua biến môi trường `MYTLU_CLIENT_SECRET` hoặc `MYTLU_ACCESS_TOKEN`.
+
+Mặc định lệnh lấy học kỳ hiện tại và kiểm tra quyền đọc `CourseClass` bằng trang đầu tiên. Dùng `--semester=1_2026_2027` để kiểm tra một học kỳ cụ thể. Kết quả chỉ in tổng số lớp từ API. Lệnh kiểm tra giữ nguyên dữ liệu ghi danh của Moodle.
+
+Thêm `--refresh-calendar` để tải lịch học kỳ có ngày bắt đầu và kết thúc từ myTLU. Danh mục Moodle dùng lịch đã tải để tự chọn học kỳ theo ngày hiện tại. Cập nhật lịch khi phòng Đào tạo bổ sung hoặc đổi ngày học kỳ.
+
+Để cập nhật bộ lọc ngành theo các mã lớp quản lý trong tên lớp Moodle, chạy `php public/local/deptdashboard/cli/mytlu_catalog_majors.php --yearid=126` với ID danh mục năm học cần kiểm tra. Bản thử nghiệm năm 2026–2027 dùng ID `126`. Lệnh chỉ lưu mã lớp quản lý và tên ngành đã đối chiếu từ myTLU. Trường ngành `nganhhoc` đã nhập trong Moodle được ưu tiên.
+
+## Nhật ký hoạt động
+
+Trang **Quản trị hệ thống → Báo cáo → Nhật ký hoạt động** lọc log chuẩn Moodle theo năm dương lịch và mã sinh viên, tên tài khoản hoặc email chính xác. Giảng viên mở cùng trang từ menu LMS và xem được hoạt động của chính mình cùng hoạt động trong lớp của sinh viên đang ghi danh vào lớp họ được phân công. Quản trị viên có thể tạo, đọc, cập nhật và xóa ghi chú đi kèm sự kiện. Các ghi chú được lưu riêng với log chuẩn Moodle.
+
+Nhật ký còn nhận khoảng ngày trong năm đã chọn, nhóm sự kiện, ID lớp và ID hoạt động. Quản trị viên có thể xuất tối đa 10.000 sự kiện theo bộ lọc mỗi lần. CSV gồm ID sự kiện gốc và thời gian ISO 8601 kèm độ lệch múi giờ. Hồ sơ học tập trong menu Báo cáo gom các đường dẫn Moodle theo từng lớp để mở báo cáo hoàn thành, bài nộp, lượt thi, điểm, phản hồi và lịch sử thay đổi điểm. Các mục xuất bảng điểm và tải lịch sử điểm dùng chức năng xuất của Moodle.
+
+Dashboard trong Hồ sơ học tập tổng hợp sáu nhóm minh chứng theo lớp. Chỉ số tham gia dùng sự kiện học tập trong 30 ngày gần nhất của sinh viên đang ghi danh. Điểm, phản hồi và hoàn thành cũng tính trên nhóm này. Số bài nộp và lượt thi lấy từ hồ sơ còn lưu trong lớp. CSV minh chứng gồm chỉ số tổng hợp, số liệu theo từng hoạt động và đường dẫn mở báo cáo nguồn.
+
+Tổng hợp khi lọc tài khoản cộng các khoảng cách tối đa 30 phút giữa sự kiện trình duyệt hoặc ứng dụng liên tiếp của cùng một người. Thời lượng theo lớp chỉ cộng giữa hai sự kiện liên tiếp trong cùng lớp. Nhãn công cụ tích hợp dựa trên thành phần Moodle phát sinh sự kiện, ví dụ LTI, BigBlueButton hoặc Zoom.
 
 ## Cài vào staging
 

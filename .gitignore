@@ -1,5 +1,6 @@
 /config.php
 /config.php.*
+/token.txt
 /moodledata/
 *.bak
 *.sql

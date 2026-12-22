@@ -14,6 +14,20 @@
     margin-bottom: .5rem;
 }
 
+.block-deptdashboard-button.btn-primary {
+    --bs-btn-bg: #1b4590;
+    --bs-btn-border-color: #1b4590;
+    --bs-btn-hover-bg: #112b57;
+    --bs-btn-hover-border-color: #112b57;
+    --bs-btn-active-bg: #112b57;
+    --bs-btn-active-border-color: #112b57;
+    background-color: #1b4590;
+}
+
+.block-deptdashboard-button.btn-primary:is(:hover, :focus, :active) {
+    background-color: #112b57;
+}
+
 .block-deptdashboard-features {
     color: #5c6770;
     font-size: .9rem;

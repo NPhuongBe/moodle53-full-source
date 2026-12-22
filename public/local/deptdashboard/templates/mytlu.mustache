@@ -1,0 +1,65 @@
+<section class="card mb-4" aria-labelledby="mytlu-heading">
+    <div class="card-body">
+        <h2 id="mytlu-heading" class="h4 mb-3">{{#str}}mytluconnection, local_deptdashboard{{/str}}</h2>
+        <form method="post" action="{{url}}" class="d-flex flex-wrap align-items-end gap-3">
+            <input type="hidden" name="sesskey" value="{{sesskey}}">
+            <div>
+                <label for="mytlu-classname" class="form-label">{{#str}}mytluclasssearch, local_deptdashboard{{/str}}</label>
+                <input id="mytlu-classname" class="form-control" name="classname" maxlength="100" value="{{classname}}">
+            </div>
+            <button type="submit" class="btn btn-primary">{{#str}}mytlucheck, local_deptdashboard{{/str}}</button>
+        </form>
+    </div>
+</section>
+
+{{#connectionok}}
+    <div class="alert alert-success" role="status">
+        <strong>{{#str}}mytluconnected, local_deptdashboard{{/str}}</strong> {{summary}}
+    </div>
+{{/connectionok}}
+{{#error}}<div class="alert alert-warning" role="alert">{{.}}</div>{{/error}}
+{{#noclasses}}<p>{{#str}}mytlunoclasses, local_deptdashboard{{/str}}</p>{{/noclasses}}
+
+{{#selectedclass}}
+    <form method="post" action="{{url}}" class="d-flex flex-wrap align-items-end gap-3 mb-3">
+        <input type="hidden" name="sesskey" value="{{sesskey}}">
+        <input type="hidden" name="classname" value="{{classname}}">
+        <div>
+            <label for="mytlu-classkey" class="form-label">{{#str}}mytluclasschoose, local_deptdashboard{{/str}}</label>
+            <select id="mytlu-classkey" class="form-select w-100" name="classkey">
+                {{#classes}}<option value="{{key}}" {{#selected}}selected{{/selected}}>{{label}}</option>{{/classes}}
+            </select>
+        </div>
+        <button type="submit" class="btn btn-outline-primary">{{#str}}mytluviewclass, local_deptdashboard{{/str}}</button>
+    </form>
+    {{#limitedclasses}}<p class="text-muted">{{#str}}mytlulimitedclasses, local_deptdashboard{{/str}}</p>{{/limitedclasses}}
+    <h3 class="h5 mt-4">{{selectedclass}}</h3>
+{{/selectedclass}}
+{{#noroster}}<p>{{#str}}mytlunoroster, local_deptdashboard{{/str}}</p>{{/noroster}}
+{{#profilecount}}
+    <p id="mytlu-profilecount">{{.}}</p>
+    <div class="table-responsive">
+        <table class="table table-striped" aria-describedby="mytlu-profilecount">
+            <thead>
+                <tr>
+                    <th scope="col">{{#str}}mytlustudentcode, local_deptdashboard{{/str}}</th>
+                    <th scope="col">{{#str}}mytlustudentname, local_deptdashboard{{/str}}</th>
+                    <th scope="col">{{#str}}mytluenrollmentclass, local_deptdashboard{{/str}}</th>
+                    <th scope="col">{{#str}}mytluspeciality, local_deptdashboard{{/str}}</th>
+                    <th scope="col">{{#str}}mytluemailpresent, local_deptdashboard{{/str}}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#students}}
+                    <tr>
+                        <td>{{code}}</td>
+                        <td>{{#name}}{{name}}{{/name}}{{^name}}—{{/name}}</td>
+                        <td>{{#enrollmentclass}}{{enrollmentclass}}{{/enrollmentclass}}{{^enrollmentclass}}—{{/enrollmentclass}}</td>
+                        <td>{{#speciality}}{{speciality}}{{/speciality}}{{^speciality}}—{{/speciality}}</td>
+                        <td>{{#hasemail}}{{#str}}yes{{/str}}{{/hasemail}}{{^hasemail}}{{#str}}no{{/str}}{{/hasemail}}</td>
+                    </tr>
+                {{/students}}
+            </tbody>
+        </table>
+    </div>
+{{/profilecount}}

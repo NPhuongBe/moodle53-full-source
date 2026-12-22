@@ -24,7 +24,8 @@ if ($categoryid === 0 && dashboard::can_view_all()) {
 } else {
     throw new moodle_exception('nopermissions', 'error', '', 'view department activity');
 }
-$rows = dashboard::activity_export_rows($categoryid, $yearid, $semesterid, $type);
+[$dateparams, $datebounds] = dashboard::date_filter();
+$rows = dashboard::activity_export_rows($categoryid, $yearid, $semesterid, $type, $datebounds);
 $perpage = 100;
 $totalrows = count($rows);
 $totalpages = max(1, (int)ceil($totalrows / $perpage));
@@ -36,7 +37,7 @@ $PAGE->set_context($context);
 $PAGE->set_url(new moodle_url('/local/deptdashboard/activity.php', [
     'categoryid' => $categoryid, 'yearid' => $yearid, 'semesterid' => $semesterid,
     'type' => $type, 'page' => $page,
-]));
+] + $dateparams));
 $title = get_string($type === 'teacher' ? 'teacheractivity' : 'studentactivity', 'local_deptdashboard');
 $PAGE->set_title($title);
 $PAGE->set_heading($title);
@@ -45,13 +46,17 @@ $PAGE->requires->css(new moodle_url('/local/deptdashboard/styles.css'));
 
 echo $OUTPUT->header();
 echo $OUTPUT->heading(format_string($category->name) . ' — ' . $title);
+if ($datebounds) {
+    echo html_writer::div(get_string('reportdaterange', 'local_deptdashboard', dashboard::report_date_range(...$datebounds)),
+        'local-deptdashboard-date-range');
+}
 echo html_writer::link(new moodle_url('/local/deptdashboard/index.php', [
     'categoryid' => $categoryid, 'yearid' => $yearid, 'semesterid' => $semesterid,
-]), get_string('backtodashboard', 'local_deptdashboard'), ['class' => 'btn btn-secondary']);
+] + $dateparams), get_string('backtodashboard', 'local_deptdashboard'), ['class' => 'btn btn-secondary']);
 echo ' ';
 echo html_writer::link(new moodle_url('/local/deptdashboard/export.php', [
     'categoryid' => $categoryid, 'yearid' => $yearid, 'semesterid' => $semesterid, 'type' => $type,
-]), get_string($type === 'teacher' ? 'exportteachers' : 'exportstudents', 'local_deptdashboard'),
+] + $dateparams), get_string($type === 'teacher' ? 'exportteachers' : 'exportstudents', 'local_deptdashboard'),
     ['class' => 'btn btn-primary']);
 
 if (!$totalrows) {
@@ -103,7 +108,7 @@ if (!$totalrows) {
             echo html_writer::link(new moodle_url('/local/deptdashboard/activity.php', [
                 'categoryid' => $categoryid, 'yearid' => $yearid, 'semesterid' => $semesterid,
                 'type' => $type, 'page' => $page - 1,
-            ]), get_string('previouspage', 'local_deptdashboard'), ['class' => 'btn btn-secondary']);
+            ] + $dateparams), get_string('previouspage', 'local_deptdashboard'), ['class' => 'btn btn-secondary']);
         }
         echo html_writer::tag('span', get_string('pageof', 'local_deptdashboard', (object)[
             'page' => $page + 1, 'total' => $totalpages,
@@ -112,7 +117,7 @@ if (!$totalrows) {
             echo html_writer::link(new moodle_url('/local/deptdashboard/activity.php', [
                 'categoryid' => $categoryid, 'yearid' => $yearid, 'semesterid' => $semesterid,
                 'type' => $type, 'page' => $page + 1,
-            ]), get_string('nextpage', 'local_deptdashboard'), ['class' => 'btn btn-secondary']);
+            ] + $dateparams), get_string('nextpage', 'local_deptdashboard'), ['class' => 'btn btn-secondary']);
         }
         echo html_writer::end_div();
     }

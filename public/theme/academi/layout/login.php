@@ -37,6 +37,10 @@ $hasloginbackgroundimage = !empty($theme->setting_file_url('loginbackgroundimage
 $showdefaultloginpanel = theme_academi_get_setting('showdefaultloginpanel') ?? false;
 
 $showleftpanel = !empty($leftinstructions) || $hasloginbackgroundimage || $showdefaultloginpanel;
+$istlulogin = $PAGE->pagetype === 'login-index';
+if ($istlulogin) {
+    $PAGE->requires->css(new moodle_url('/theme/academi/tlu-login.css', ['rev' => theme_get_revision()]));
+}
 
 $templatecontext += [
     'sitename' => format_string($SITE->shortname, true, ['context' => context_course::instance(SITEID), "escape" => false]),
@@ -45,5 +49,6 @@ $templatecontext += [
     'leftinstructions' => $leftinstructions,
     'showleftpanel' => $showleftpanel,
     'showdefaultloginpanel' => $showdefaultloginpanel,
+    'istlulogin' => $istlulogin,
 ];
 echo $OUTPUT->render_from_template('theme_academi/login', $templatecontext);

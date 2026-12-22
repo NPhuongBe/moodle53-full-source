@@ -119,11 +119,13 @@
                 {{{ . }}}
                 <div class="divider border-start h-75 align-self-center mx-1"></div>
             {{/ output.colour_mode_menu }}
-            {{{ output.edit_switch }}}
-            {{# output.navbar_plugin_output }}
-                {{{ . }}}
-                <div class="divider border-start h-75 align-self-center mx-1"></div>
-            {{/output.navbar_plugin_output}}
+            <div class="tlu-navbar-tools d-flex align-items-center">
+                {{{ output.edit_switch }}}
+                {{# output.navbar_plugin_output }}
+                    {{{ . }}}
+                    <div class="divider border-start h-75 align-self-center mx-1"></div>
+                {{/output.navbar_plugin_output}}
+            </div>
             {{#usermenu}}
                 <div class="d-flex align-items-stretch usermenu-container" data-region="usermenu">
                     {{> core/user_menu }}

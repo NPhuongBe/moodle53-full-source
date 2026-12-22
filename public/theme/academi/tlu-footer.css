@@ -1,0 +1,113 @@
+/* Shared university footer for the LMS and sign-in page. */
+.tlu-footer {
+    --tlu-footer-bg: #3b506e;
+    --tlu-footer-text: #f4f7fc;
+    --tlu-footer-muted: #dce7f4;
+    --tlu-footer-line: #8497b0;
+    background: var(--tlu-footer-bg);
+    color: var(--tlu-footer-text);
+    container-type: inline-size;
+    text-align: start;
+}
+
+.tlu-footer-inner {
+    margin-inline: auto;
+    max-width: 88rem;
+    padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 4vw, 2.5rem) 1rem;
+}
+
+.tlu-footer-grid {
+    display: grid;
+    gap: 1.65rem 2rem;
+    grid-template-columns: minmax(16rem, 1.4fr) repeat(3, minmax(8rem, 1fr));
+}
+
+.tlu-footer-grid > * {
+    min-width: 0;
+}
+
+.tlu-footer-logo {
+    background: #fff;
+    border-radius: .55rem;
+    display: inline-block;
+    margin-bottom: .85rem;
+    max-width: 100%;
+    padding: .55rem .75rem;
+    width: 15rem;
+}
+
+.tlu-footer-logo img {
+    display: block;
+    height: auto;
+    width: 100%;
+}
+
+.tlu-footer-address,
+.tlu-footer-group ul {
+    display: grid;
+    gap: .25rem;
+    justify-items: start;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+#page-footer .tlu-footer-group h2,
+.tlu-login-footer .tlu-footer-group h2 {
+    color: var(--tlu-footer-text);
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: .55rem;
+}
+
+#page-footer .tlu-footer a,
+.tlu-login-footer .tlu-footer a {
+    color: var(--tlu-footer-text);
+    display: inline-block;
+    overflow-wrap: anywhere;
+    padding-block: .18rem;
+    text-decoration: underline;
+    text-decoration-color: var(--tlu-footer-line);
+    text-underline-offset: .18em;
+}
+
+#page-footer .tlu-footer a:is(:hover, :focus-visible),
+.tlu-login-footer .tlu-footer a:is(:hover, :focus-visible) {
+    color: #fff;
+    text-decoration-color: currentColor;
+}
+
+#page-footer .tlu-footer a:focus-visible,
+.tlu-login-footer .tlu-footer a:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+}
+
+#page-footer .tlu-footer a.tlu-footer-logo,
+.tlu-login-footer .tlu-footer a.tlu-footer-logo {
+    padding: .55rem .75rem;
+}
+
+.tlu-footer-legal {
+    border-top: 1px solid var(--tlu-footer-line);
+    color: var(--tlu-footer-muted);
+    display: flex;
+    flex-wrap: wrap;
+    font-size: .9rem;
+    gap: .4rem 1rem;
+    justify-content: space-between;
+    margin-top: 1.5rem;
+    padding-top: .85rem;
+}
+
+@container (max-width: 61rem) {
+    .tlu-footer-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@container (max-width: 33rem) {
+    .tlu-footer-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

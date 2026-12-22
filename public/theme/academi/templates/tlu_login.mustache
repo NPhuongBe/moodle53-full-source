@@ -1,0 +1,45 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    @template theme_academi/tlu_login
+
+    Branded sign-in layout using Moodle's standard login content.
+    Example context (json):
+    {
+        "output": {"main_content": "<h1>Sign in</h1>"},
+        "leftinstructions": "<p>Use your university account.</p>"
+    }
+}}
+<main id="page" class="tlu-login">
+    <div id="page-content" class="tlu-login-grid">
+        <aside class="tlu-login-brand" aria-labelledby="tlu-login-title">
+            <div class="tlu-login-brand-content">
+                <img class="tlu-login-logo" src="{{config.wwwroot}}/theme/academi/pix/tlu-login-logo.webp"
+                     width="1157" height="380" alt="{{#str}}tluuniversity, theme_academi{{/str}}">
+                <h2 id="tlu-login-title">{{#str}}tlulms, theme_academi{{/str}}</h2>
+                {{#leftinstructions}}
+                    <div class="tlu-login-description">{{{leftinstructions}}}</div>
+                {{/leftinstructions}}
+                {{^leftinstructions}}
+                    <p class="tlu-login-description">{{#str}}tlulmsdescription, theme_academi{{/str}}</p>
+                {{/leftinstructions}}
+            </div>
+        </aside>
+        <div id="region-main" class="tlu-login-main">
+            <div id="region-main-box" class="login-container tlu-login-card">
+                {{{ output.main_content }}}
+            </div>
+        </div>
+    </div>
+    {{{ output.standard_after_main_region_html }}}
+</main>
+<footer class="tlu-login-footer">
+    {{> theme_academi/tlu_footer }}
+    {{{ output.standard_footer_html }}}
+</footer>
+{{{ output.standard_end_of_body_html }}}

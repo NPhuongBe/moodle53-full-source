@@ -15,7 +15,8 @@ if (!in_array($type, ['teacher', 'student'], true)) {
     throw new moodle_exception('invalidparameter');
 }
 
-$rows = dashboard::activity_export_rows($categoryid, $yearid, $semesterid, $type);
+[, $datebounds] = dashboard::date_filter();
+$rows = dashboard::activity_export_rows($categoryid, $yearid, $semesterid, $type, $datebounds);
 require_once($CFG->libdir . '/csvlib.class.php');
 $writer = new csv_export_writer('semicolon', '"', 'text/csv; charset=utf-8', true);
 $activitylabel = get_string($type === 'teacher' ? 'teacheractivity' : 'studentactivity', 'local_deptdashboard');

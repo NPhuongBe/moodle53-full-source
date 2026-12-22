@@ -1,0 +1,92 @@
+<div id="tlu-learning-records">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <h2 class="h4 mb-0">{{#str}}learningrecords, local_deptdashboard{{/str}}</h2>
+        {{#logs}}<a class="btn btn-outline-primary" href="{{url}}">{{label}}</a>{{/logs}}
+    </div>
+    <form method="get" action="{{url}}" class="card mb-4">
+        <div class="card-body d-flex flex-wrap align-items-end gap-3">
+            <div class="flex-grow-1">
+                <label for="learning-course-search" class="form-label">{{#str}}learningcoursesearch, local_deptdashboard{{/str}}</label>
+                <input type="search" id="learning-course-search" name="search" class="form-control" value="{{search}}" maxlength="150" required>
+            </div>
+            <button class="btn btn-primary" type="submit">{{#str}}search{{/str}}</button>
+        </div>
+    </form>
+    {{^selectedcourse}}{{#searched}}
+        <section class="mb-4" aria-labelledby="learning-courses-title">
+            <h3 id="learning-courses-title" class="h5">{{#str}}learningcoursechoices, local_deptdashboard{{/str}}</h3>
+            {{^courses}}<p>{{#str}}learningnocourse, local_deptdashboard{{/str}}</p>{{/courses}}
+            <ul class="list-group">
+                {{#courses}}<li class="list-group-item"><a href="{{url}}">{{name}}</a>
+                    <span class="d-block small text-muted">{{code}} · #{{id}}</span></li>{{/courses}}
+            </ul>
+            {{#more}}<p class="small mt-2">{{#str}}learningmorecourses, local_deptdashboard{{/str}}</p>{{/more}}
+        </section>
+    {{/searched}}{{/selectedcourse}}
+    {{#selectedcourse}}
+        <section class="card mb-4" aria-labelledby="learning-selected-title">
+            <div class="card-body">
+                <h3 id="learning-selected-title" class="h5">{{selectedcourse}} <span class="small text-muted">#{{selectedid}}</span></h3>
+                <div class="d-flex flex-wrap gap-2 my-3">
+                    {{#courselinks}}<a class="btn btn-outline-primary" href="{{url}}">{{label}}</a>{{/courselinks}}
+                </div>
+                {{#completiondisabled}}<p class="small mb-1">{{#str}}learningcompletiondisabled, local_deptdashboard{{/str}}</p>{{/completiondisabled}}
+                {{#gradehistorydisabled}}<p class="small mb-1">{{#str}}learninghistorydisabled, local_deptdashboard{{/str}}</p>{{/gradehistorydisabled}}
+            </div>
+        </section>
+        <section class="mb-4" aria-labelledby="learning-evidence-title">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+                <div>
+                    <h3 class="h5 mb-1" id="learning-evidence-title">{{#str}}evidencetitle, local_deptdashboard{{/str}}</h3>
+                    <p class="text-muted small mb-0">{{evidencetime}}</p>
+                </div>
+                <form action="{{evidenceexport}}" method="post">
+                    <input type="hidden" name="sesskey" value="{{sesskey}}">
+                    <button class="btn btn-primary" name="exportevidence" value="1" type="submit">{{#str}}evidenceexport, local_deptdashboard{{/str}}</button>
+                </form>
+            </div>
+            <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3 mb-3">
+                {{#evidencecards}}
+                    <div class="col">
+                        <div class="card h-100" data-region="learning-evidence-card">
+                            <div class="card-body d-flex flex-column">
+                                <h4 class="h6 mb-3">{{title}}</h4>
+                                <dl class="mb-3">
+                                    {{#metrics}}
+                                        <div class="d-flex align-items-baseline justify-content-between gap-3 mb-2">
+                                            <dt class="fw-normal">{{label}}</dt>
+                                            <dd class="mb-0 fs-5 fw-semibold">{{value}}</dd>
+                                        </div>
+                                    {{/metrics}}
+                                </dl>
+                                {{#link}}<div class="mt-auto"><a href="{{url}}">{{label}}</a></div>{{/link}}
+                            </div>
+                        </div>
+                    </div>
+                {{/evidencecards}}
+            </div>
+            <p class="text-muted small">{{#str}}evidencescope, local_deptdashboard{{/str}}</p>
+        </section>
+        <h3 class="h5" id="learning-activities-title">{{#str}}learningactivities, local_deptdashboard{{/str}}</h3>
+        <div class="table-responsive border rounded">
+            <table class="table table-striped mb-0" aria-labelledby="learning-activities-title">
+                <thead><tr>
+                    <th scope="col">{{#str}}activitylogevent, local_deptdashboard{{/str}}</th>
+                    <th scope="col">{{#str}}learningcompletion, local_deptdashboard{{/str}}</th>
+                    <th scope="col">{{#str}}evidencegroupassessment, local_deptdashboard{{/str}}</th>
+                    <th scope="col">{{#str}}learningrecords, local_deptdashboard{{/str}}</th>
+                </tr></thead>
+                <tbody>
+                    {{#activities}}<tr>
+                        <td><strong>{{name}}</strong><div class="small text-muted">{{type}} · #{{id}}</div></td>
+                        <td>{{#tracked}}{{completed}} · {{#str}}learningtracked, local_deptdashboard{{/str}}{{/tracked}}
+                            {{^tracked}}{{#str}}learningnottracked, local_deptdashboard{{/str}}{{/tracked}}</td>
+                        <td>{{assessment}} {{#assessmentlabel}}<span class="small text-muted">{{assessmentlabel}}</span>{{/assessmentlabel}}</td>
+                        <td><div class="d-flex flex-wrap gap-3">{{#links}}<a href="{{url}}">{{label}}</a>{{/links}}</div></td>
+                    </tr>{{/activities}}
+                    {{^activities}}<tr><td colspan="4">{{#str}}learningnoactivities, local_deptdashboard{{/str}}</td></tr>{{/activities}}
+                </tbody>
+            </table>
+        </div>
+    {{/selectedcourse}}
+</div>

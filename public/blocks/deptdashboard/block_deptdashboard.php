@@ -8,8 +8,19 @@ class block_deptdashboard extends block_base {
     }
 
     public function applicable_formats(): array {
-        $canaccess = \local_deptdashboard\local\dashboard::can_access_dashboard();
-        return ['my' => $canaccess, 'site-index' => $canaccess];
+        return ['my' => true, 'site-index' => false];
+    }
+
+    public function get_content_for_output($output) {
+        // Older installations may still have this block placed on the site home.
+        if ($this->page->pagetype === 'site-index') {
+            return null;
+        }
+        return parent::get_content_for_output($output);
+    }
+
+    public function user_can_addto($page): bool {
+        return \local_deptdashboard\local\dashboard::can_access_dashboard() && parent::user_can_addto($page);
     }
 
     public function instance_allow_multiple(): bool {
@@ -31,7 +42,7 @@ class block_deptdashboard extends block_base {
         }
 
         $categories = \local_deptdashboard\local\dashboard::department_categories();
-        if (!$categories) {
+        if (!$categories && !\local_deptdashboard\local\dashboard::can_view_all()) {
             $this->content->text = $OUTPUT->notification(
                 get_string('nocategories', 'local_deptdashboard'), 'info');
             return $this->content;
@@ -61,13 +72,18 @@ class block_deptdashboard extends block_base {
         $PAGE->requires->css(new moodle_url('/local/deptdashboard/styles.css'));
 
         $html = html_writer::start_div('block-deptdashboard-content');
+        $html .= html_writer::start_div('local-deptdashboard-filter-heading');
         $html .= html_writer::tag('h3', format_string($report['category']->name),
             ['class' => 'local-deptdashboard-heading']);
+        if (\local_deptdashboard\local\activity_log::is_admin()) {
+            $html .= html_writer::link(new moodle_url('/local/deptdashboard/records.php'),
+                get_string('openevidencedashboard', 'local_deptdashboard'), ['class' => 'btn btn-outline-primary']);
+        }
+        $html .= html_writer::end_div();
 
-        $formaction = $PAGE->pagetype === 'site-index' ? '/' : '/my/index.php';
         $html .= html_writer::start_tag('form', [
             'method' => 'get',
-            'action' => new moodle_url($formaction),
+            'action' => new moodle_url('/my/index.php'),
             'class' => 'local-deptdashboard-filters',
         ]);
         $options = [];
@@ -80,11 +96,11 @@ class block_deptdashboard extends block_base {
         $categoryselect = '';
         if (\local_deptdashboard\local\dashboard::can_view_all()) {
             $categoryselect .= html_writer::tag('option', get_string('allinstitution', 'local_deptdashboard'),
-                ['value' => 0, 'selected' => $categoryid === 0]);
+                ['value' => 0, 'selected' => $categoryid === 0 ? 'selected' : null]);
         }
         foreach ($options as $id => $label) {
             $categoryselect .= html_writer::tag('option', $label,
-                ['value' => $id, 'selected' => (int)$id === $categoryid]);
+                ['value' => $id, 'selected' => (int)$id === $categoryid ? 'selected' : null]);
         }
         $html .= html_writer::tag('select', $categoryselect,
             ['id' => 'deptdashboard_categoryid', 'name' => 'deptdashboard_categoryid',
@@ -94,10 +110,10 @@ class block_deptdashboard extends block_base {
         $html .= html_writer::start_div('local-deptdashboard-filter-field');
         $html .= html_writer::label(get_string('academicyear', 'local_deptdashboard'), 'deptdashboard_yearid');
         $yearselect = html_writer::tag('option', get_string('chooseyear', 'local_deptdashboard'),
-            ['value' => 0, 'selected' => !$yearid]);
+            ['value' => 0, 'selected' => !$yearid ? 'selected' : null]);
         foreach ($years as $year) {
             $yearselect .= html_writer::tag('option', format_string($year->name), [
-                'value' => $year->id, 'selected' => (int)$year->id === $yearid,
+                'value' => $year->id, 'selected' => (int)$year->id === $yearid ? 'selected' : null,
             ]);
         }
         $html .= html_writer::tag('select', $yearselect,
@@ -106,7 +122,7 @@ class block_deptdashboard extends block_base {
         $html .= html_writer::start_div('local-deptdashboard-filter-field');
         $html .= html_writer::label(get_string('semester', 'local_deptdashboard'), 'deptdashboard_semesterid');
         $semesterselect = html_writer::tag('option', get_string('allyear', 'local_deptdashboard'),
-            ['value' => 0, 'selected' => !$semesterid]);
+            ['value' => 0, 'selected' => !$semesterid ? 'selected' : null]);
         $semesterlabels = [];
         foreach ($semesters as $semester) {
             if (!isset($semesterlabels[$semester->id])) {
@@ -114,7 +130,7 @@ class block_deptdashboard extends block_base {
             }
             $semesterselect .= html_writer::tag('option', $semesterlabels[$semester->id], [
                 'value' => $semester->id, 'data-yearid' => $yearid,
-                'selected' => (int)$semester->id === $semesterid,
+                'selected' => (int)$semester->id === $semesterid ? 'selected' : null,
             ]);
         }
         $semesterattrs = ['id' => 'deptdashboard_semesterid'];
@@ -132,7 +148,7 @@ class block_deptdashboard extends block_base {
         ]);
         $html .= html_writer::end_tag('form');
         $html .= html_writer::div($OUTPUT->notification(get_string('chooseyearsemester', 'local_deptdashboard'), 'info'), '', [
-            'id' => 'deptdashboard-block-choose-prompt', 'hidden' => (bool)$yearid,
+            'id' => 'deptdashboard-block-choose-prompt', 'hidden' => $yearid ? 'hidden' : null,
         ]);
         $html .= html_writer::div(get_string('filterpending', 'local_deptdashboard'), 'alert alert-info', [
             'id' => 'deptdashboard-block-filter-pending', 'hidden' => true,
@@ -148,28 +164,16 @@ class block_deptdashboard extends block_base {
             'local-deptdashboard-date-range');
 
         $totals = $report['totals'];
-        $cards = [
-            ['courses', (string)$totals['courses']],
-            ['lecturers', (string)$totals['lecturers']],
-            ['activelecturers', \local_deptdashboard\local\dashboard::ratio($totals['activelecturers'], $totals['lecturers'])],
-            ['courseswithteachers', \local_deptdashboard\local\dashboard::ratio($totals['withteachers'], $totals['courses'])],
-            ['courseswithmaterials', \local_deptdashboard\local\dashboard::ratio($totals['completecourses'], $totals['courses'])],
-            ['materialcount', (string)$totals['materialcount']],
-            ['learningstudents', \local_deptdashboard\local\dashboard::ratio($totals['learningstudents'], $totals['enrolledstudents'])],
-            ['studentcourseviews', (string)$totals['studentcourseviews']],
-            ['materialviews', (string)$totals['materialviews']],
-        ];
-        $activitytypes = ['activelecturers' => 'teacher', 'learningstudents' => 'student'];
+        $html .= \local_deptdashboard\local\dashboard::render_ratio_chart($OUTPUT, $totals);
+        $cards = \local_deptdashboard\local\dashboard::summary_cards($totals, [
+            'categoryid' => $categoryid, 'yearid' => $yearid, 'semesterid' => $semesterid,
+        ]);
         $html .= html_writer::start_div('local-deptdashboard-cards');
-        foreach ($cards as [$label, $value]) {
-            $cardcontent = html_writer::tag('div', (string)$value, ['class' => 'local-deptdashboard-value']) .
-                html_writer::tag('div', get_string($label, 'local_deptdashboard'), ['class' => 'local-deptdashboard-label']);
-            if (isset($activitytypes[$label])) {
-                $url = new moodle_url('/local/deptdashboard/activity.php', [
-                    'categoryid' => $categoryid, 'yearid' => $yearid, 'semesterid' => $semesterid,
-                    'type' => $activitytypes[$label],
-                ]);
-                $html .= html_writer::link($url, $cardcontent,
+        foreach ($cards as $card) {
+            $cardcontent = html_writer::tag('div', $card['value'], ['class' => 'local-deptdashboard-value']) .
+                html_writer::tag('div', $card['label'], ['class' => 'local-deptdashboard-label']);
+            if ($card['url']) {
+                $html .= html_writer::link($card['url'], $cardcontent,
                     ['class' => 'local-deptdashboard-card local-deptdashboard-card-link']);
             } else {
                 $html .= html_writer::div($cardcontent, 'local-deptdashboard-card');
@@ -184,7 +188,8 @@ class block_deptdashboard extends block_base {
             ]), get_string($label, 'local_deptdashboard'), ['class' => 'btn btn-primary']);
         }
         $html .= html_writer::end_div();
-        $html .= $OUTPUT->notification(get_string('scopewarning', 'local_deptdashboard'), 'info');
+        $html .= $OUTPUT->notification(
+            get_string($categoryid === 0 ? 'institutionscopewarning' : 'scopewarning', 'local_deptdashboard'), 'info');
         $html .= $OUTPUT->notification(get_string('materialcountnote', 'local_deptdashboard'), 'info');
 
         if (!$report['courses']) {

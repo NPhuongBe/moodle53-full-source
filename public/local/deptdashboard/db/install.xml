@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<XMLDB PATH="local/deptdashboard/db" VERSION="20261130" COMMENT="Department dashboard material mapping">
+<XMLDB PATH="local/deptdashboard/db" VERSION="20261222" COMMENT="Department dashboard data">
   <TABLES>
     <TABLE NAME="local_deptdash_mat" COMMENT="Required learning materials linked to course activities">
       <FIELDS>
@@ -18,6 +18,23 @@
       <INDEXES>
         <INDEX NAME="course_type_uix" UNIQUE="true" FIELDS="courseid, materialtype" />
         <INDEX NAME="cmid_ix" UNIQUE="false" FIELDS="cmid" />
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="local_deptdash_lognote" COMMENT="Administrator annotations for standard log events">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true" />
+        <FIELD NAME="logid" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="editorid" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="body" TYPE="text" NOTNULL="true" />
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" />
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id" />
+        <KEY NAME="editor_fk" TYPE="foreign" FIELDS="editorid" REFTABLE="user" REFFIELDS="id" />
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="log_uix" UNIQUE="true" FIELDS="logid" />
       </INDEXES>
     </TABLE>
   </TABLES>

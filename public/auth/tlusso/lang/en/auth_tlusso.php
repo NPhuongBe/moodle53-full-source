@@ -3,6 +3,7 @@
 $string['pluginname'] = 'TLU Microsoft SSO';
 $string['auth_tlussodescription'] = 'Sign in with a TLU Microsoft account and link it to a Moodle account.';
 $string['loginbutton'] = 'Sign in with TLU Microsoft';
+$string['providername'] = 'Microsoft TLU';
 $string['setup'] = 'Register a single-tenant Web application in Microsoft Entra ID. Add delegated Microsoft Graph User.Read permission. Redirect URI: {$a}. Existing users can link their accounts at /auth/tlusso/link.php after signing in.';
 $string['tenantid'] = 'Directory (tenant) ID';
 $string['tenantid_desc'] = 'The directory UUID from your Microsoft Entra application overview.';

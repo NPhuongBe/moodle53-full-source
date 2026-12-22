@@ -38,11 +38,16 @@
 <div id="page-wrapper">
 
     {{{ output.standard_top_of_body_html }}}
+    {{#istlulogin}}
+        {{> theme_academi/tlu_login }}
+    {{/istlulogin}}
+    {{^istlulogin}}
      {{> theme_academi/header }}
     <div id="page" class="mt-0">
         {{> core/login_layout }}
     </div>
     {{> theme_academi/footer }}
+    {{/istlulogin}}
 </div>
 
 </body>

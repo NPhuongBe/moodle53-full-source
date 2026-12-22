@@ -1,0 +1,53 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+    @template theme_academi/tlu_footer
+    Example context (json):
+    {"tlufooteryear": "2026", "emailid": "support@example.edu"}
+}}
+<div class="tlu-footer">
+    <div class="tlu-footer-inner">
+        <div class="tlu-footer-grid">
+            <div class="tlu-footer-brand">
+                <a class="tlu-footer-logo" href="https://www.tlu.edu.vn/">
+                    <img src="{{config.wwwroot}}/theme/academi/pix/tlu-login-logo.webp"
+                         alt="{{#str}}tluuniversity, theme_academi{{/str}}" width="1157" height="380" loading="lazy">
+                </a>
+                <address class="tlu-footer-address">
+                    <a href="https://www.google.com/maps/search/?api=1&amp;query=175+T%C3%A2y+S%C6%A1n%2C+H%C3%A0+N%E1%BB%99i">
+                        {{#str}}tlufooteraddress, theme_academi{{/str}}
+                    </a>
+                    {{#phonelink}}<a href="tel:{{phonelink}}">{{phoneno}}</a>{{/phonelink}}
+                    {{#emailid}}<a href="mailto:{{emailid}}">{{emailid}}</a>{{/emailid}}
+                </address>
+            </div>
+            <nav class="tlu-footer-group" aria-label="{{#str}}tlufooterabout, theme_academi{{/str}}">
+                <h2>{{#str}}tlufooterabout, theme_academi{{/str}}</h2>
+                <ul>
+                    <li><a href="https://www.tlu.edu.vn/">{{#str}}tlufooterwebsite, theme_academi{{/str}}</a></li>
+                    <li><a href="https://www.tlu.edu.vn/gioi-thieu">{{#str}}tlufooteroverview, theme_academi{{/str}}</a></li>
+                    <li><a href="https://www.tlu.edu.vn/co-cau-to-chuc">{{#str}}tlufooterstructure, theme_academi{{/str}}</a></li>
+                </ul>
+            </nav>
+            <nav class="tlu-footer-group" aria-label="{{#str}}tluquicklinks, theme_academi{{/str}}">
+                <h2>{{#str}}tluquicklinks, theme_academi{{/str}}</h2>
+                <ul>
+                    <li><a href="https://lib.tlu.edu.vn/">{{#str}}tlufooterlibrary, theme_academi{{/str}}</a></li>
+                    <li><a href="https://sinhvien.tlu.edu.vn/">{{#str}}tlufooterstudent, theme_academi{{/str}}</a></li>
+                    <li><a href="https://ts.tlu.edu.vn/">{{#str}}tlufooteradmissions, theme_academi{{/str}}</a></li>
+                </ul>
+            </nav>
+            <nav class="tlu-footer-group" aria-label="{{#str}}tlufooterfollow, theme_academi{{/str}}">
+                <h2>{{#str}}tlufooterfollow, theme_academi{{/str}}</h2>
+                <ul>
+                    <li><a href="https://www.facebook.com/daihocthuyloi1959">Facebook</a></li>
+                    <li><a href="https://www.youtube.com/@daihocthuyloi">YouTube</a></li>
+                    <li><a href="https://tour.tlu.edu.vn/">{{#str}}tlufootertour, theme_academi{{/str}}</a></li>
+                </ul>
+            </nav>
+        </div>
+        <div class="tlu-footer-legal">
+            <span>{{#str}}tlufootercopyright, theme_academi, {{tlufooteryear}}{{/str}}</span>
+            <a href="https://ttth.tlu.edu.vn/">{{#str}}tlufooterdigitalcentre, theme_academi{{/str}}</a>
+        </div>
+    </div>
+</div>

@@ -10,3 +10,28 @@ function local_deptdashboard_extend_navigation(global_navigation $navigation): v
         new moodle_url('/local/deptdashboard/index.php'), navigation_node::TYPE_CUSTOM,
         null, 'local_deptdashboard');
 }
+
+/**
+ * Enforce LMS membership after Moodle has checked its normal course access rules.
+ *
+ * @param int|object|null $courseorid Requested course.
+ * @param bool $autologinguest Whether Moodle can log in as guest.
+ * @param object|null $cm Requested activity, if any.
+ */
+function local_deptdashboard_after_require_login($courseorid, $autologinguest, $cm): void {
+    $courseid = (int) ($cm->course ?? (is_object($courseorid) ? $courseorid->id : $courseorid));
+    if (!$courseid || $courseid === SITEID || !isloggedin() || isguestuser() ||
+            !\local_deptdashboard\local\course_scope::is_personal()) {
+        return;
+    }
+
+    $context = context_course::instance($courseid);
+    if (is_enrolled($context, null, '', true) || has_capability('moodle/category:manage', $context)) {
+        return;
+    }
+    if (isset(\local_deptdashboard\local\course_scope::personal_courses()[$courseid])) {
+        return;
+    }
+
+    throw new moodle_exception('courseoutsideyourscope', 'local_deptdashboard');
+}

@@ -1,8 +1,166 @@
-.block-deptdashboard-content {
+.block-deptdashboard-content,
+.local-deptdashboard-page {
     --deptdashboard-accent: #ee6b12;
     --deptdashboard-green: #82b579;
     color: #26364a;
     padding: .25rem .35rem .75rem;
+}
+
+.local-deptdashboard-page {
+    --deptdashboard-blue: #1b4590;
+    --deptdashboard-line: #dce5f2;
+    --deptdashboard-ink: #112b57;
+    --deptdashboard-red: #a51c21;
+    display: grid;
+    gap: 1.35rem;
+    grid-template-columns: minmax(0, 1fr);
+    margin: 0 auto;
+    max-width: 100rem;
+    min-width: 0;
+    padding: .25rem 0 1.25rem;
+}
+
+.local-deptdashboard-filter-panel,
+.local-deptdashboard-course-panel,
+.local-deptdashboard-notes {
+    background: #fff;
+    border: 1px solid var(--deptdashboard-line);
+    border-radius: .8rem;
+    min-width: 0;
+    padding: clamp(.9rem, 2vw, 1.4rem);
+}
+
+.local-deptdashboard-filter-panel {
+    background: #f2f5fa;
+}
+
+.local-deptdashboard-filter-heading {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .55rem 1rem;
+    justify-content: space-between;
+    margin-bottom: .8rem;
+}
+
+.local-deptdashboard-filter-heading .local-deptdashboard-scope {
+    margin: 0;
+}
+
+.local-deptdashboard-university-logo {
+    background: #fff;
+    border-radius: .3rem;
+    height: auto;
+    max-width: 100%;
+    width: clamp(8rem, 17vw, 11rem);
+}
+
+.local-deptdashboard-scope,
+.local-deptdashboard-section-heading {
+    color: var(--deptdashboard-ink);
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin: 0 0 .65rem;
+}
+
+.local-deptdashboard-page .local-deptdashboard-filters {
+    background: transparent;
+    border: 0;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+    margin: 0;
+    padding: 0;
+}
+
+.local-deptdashboard-page .local-deptdashboard-filters select {
+    background: #fff;
+    border: 1px solid #9eb0cd;
+    border-radius: .45rem;
+    color: #26364a;
+    min-height: 2.65rem;
+    padding: .4rem;
+}
+
+.local-deptdashboard-page .local-deptdashboard-filters select:disabled {
+    background: #e8edf5;
+    color: #526579;
+}
+
+.local-deptdashboard-page .local-deptdashboard-filters input[type="submit"] {
+    --bs-btn-bg: var(--deptdashboard-blue);
+    --bs-btn-border-color: var(--deptdashboard-blue);
+    --bs-btn-hover-bg: var(--deptdashboard-ink);
+    --bs-btn-hover-border-color: var(--deptdashboard-ink);
+    --bs-btn-active-bg: var(--deptdashboard-ink);
+    --bs-btn-active-border-color: var(--deptdashboard-ink);
+    background-color: var(--deptdashboard-blue);
+    grid-column: auto;
+    justify-self: stretch;
+}
+
+.local-deptdashboard-page .local-deptdashboard-filters input[type="submit"]:is(:hover, :focus, :active) {
+    background-color: var(--deptdashboard-ink);
+}
+
+.local-deptdashboard-page .local-deptdashboard-cards {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    margin: .75rem 0 0;
+}
+
+.local-deptdashboard-page .local-deptdashboard-card {
+    border-top-color: var(--deptdashboard-blue);
+    min-height: 0;
+}
+
+.local-deptdashboard-page .local-deptdashboard-card-link {
+    background: #f2f5fa;
+    border-top-color: var(--deptdashboard-red);
+}
+
+.local-deptdashboard-page .local-deptdashboard-card-link .local-deptdashboard-label {
+    text-decoration: underline;
+    text-underline-offset: .2em;
+}
+
+.local-deptdashboard-page .local-deptdashboard-value {
+    color: var(--deptdashboard-ink);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.local-deptdashboard-page .local-deptdashboard-table {
+    min-width: 67rem;
+}
+
+.local-deptdashboard-page .local-deptdashboard-table :is(th, td) {
+    padding: .7rem;
+}
+
+.local-deptdashboard-page .local-deptdashboard-table th {
+    background: #edf2fa;
+    color: var(--deptdashboard-ink);
+}
+
+.local-deptdashboard-page .local-deptdashboard-table tbody tr:hover {
+    background: #f5f8fd;
+}
+
+.local-deptdashboard-page .local-deptdashboard-table td span {
+    white-space: normal;
+}
+
+.local-deptdashboard-page .local-deptdashboard-table-wrap:focus-visible,
+.local-deptdashboard-page .local-deptdashboard-card-link:focus-visible {
+    outline: 2px solid var(--deptdashboard-blue);
+    outline-offset: 2px;
+}
+
+.local-deptdashboard-notes summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.local-deptdashboard-notes p {
+    margin: .65rem 0 0;
 }
 
 .local-deptdashboard-heading {
@@ -62,6 +220,133 @@
     font-size: .9rem;
     font-weight: 600;
     margin: .65rem .1rem;
+}
+
+.local-deptdashboard-ratio-chart {
+    background-color: var(--tlu-panel, #fff);
+    border: 1px solid var(--tlu-border, #dae4f1);
+    border-radius: .75rem;
+    margin-block: 1rem;
+    min-width: 0;
+    padding: clamp(.75rem, 2vw, 1.25rem);
+}
+
+.local-deptdashboard-ratio-chart .chart-area .chart-image {
+    height: 15rem;
+    margin: 0;
+    position: relative;
+    max-width: 100%;
+    width: 100%;
+}
+
+.local-deptdashboard-ratio-chart .chart-table {
+    overflow-x: auto;
+}
+
+.local-deptdashboard-home-range {
+    color: var(--tlu-muted, #52617a);
+    font-weight: 600;
+    margin-top: 1rem;
+}
+
+#tlu-home-chart-filters .input-group .form-control {
+    width: 14ch;
+}
+
+#tlu-home-chart-filters .input-group .btn .icon {
+    margin: 0;
+}
+
+.local-deptdashboard-home-charts {
+    display: grid;
+    gap: .75rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.local-deptdashboard-home-scorecards {
+    display: grid;
+    gap: .75rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.local-deptdashboard-home-figure {
+    background: var(--tlu-panel, #fff);
+    border: 1px solid var(--tlu-border, #dae4f1);
+    border-radius: .6rem;
+    min-width: 0;
+    padding: .8rem .95rem;
+}
+
+.local-deptdashboard-home-figure-heading {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: .4rem .8rem;
+    margin-bottom: .65rem;
+}
+
+.local-deptdashboard-home-percent {
+    background: var(--tlu-selected, #e7effb);
+    border-radius: .35rem;
+    color: var(--tlu-heading, #112b57);
+    font-size: .9rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 650;
+    padding: .18rem .48rem;
+}
+
+.local-deptdashboard-home-value {
+    color: var(--tlu-heading, #112b57);
+    font-size: clamp(1.16rem, 2vw, 1.65rem);
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.local-deptdashboard-canvas-frame {
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    height: 12rem;
+}
+
+.local-deptdashboard-home-donut .local-deptdashboard-canvas-frame {
+    height: 7.5rem;
+    max-width: 12rem;
+    margin: .25rem auto;
+}
+
+.local-deptdashboard-canvas-details {
+    color: var(--tlu-muted, #52617a);
+    font-size: .88rem;
+    margin-top: .65rem;
+}
+
+.local-deptdashboard-canvas-details summary {
+    cursor: pointer;
+}
+
+.local-deptdashboard-home-progress {
+    accent-color: var(--tlu-primary, #1b4590);
+    display: block;
+    height: .85rem;
+    width: 100%;
+}
+
+.local-deptdashboard-home-alert {
+    border-inline-start: .25rem solid var(--tlu-accent, #a51c21);
+}
+
+.local-deptdashboard-home-alert-text {
+    color: var(--tlu-accent, #a51c21);
+}
+
+@media (max-width: 740px) {
+    .local-deptdashboard-home-charts,
+    .local-deptdashboard-home-scorecards {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }
 
 .local-deptdashboard-card {
@@ -218,4 +503,51 @@
         min-height: 95px;
         padding: .75rem;
     }
+}
+
+.block-deptdashboard-content {
+    --deptdashboard-accent: var(--tlu-accent, #a51c21);
+    --deptdashboard-green: var(--tlu-primary, #1b4590);
+    color: var(--tlu-text, #334155);
+}
+
+.block-deptdashboard-content .local-deptdashboard-heading {
+    color: var(--tlu-heading, #112b57);
+    margin: 0;
+}
+
+.block-deptdashboard-content .local-deptdashboard-filters {
+    background: var(--tlu-canvas, #f2f5fa);
+    border-color: var(--tlu-border, #dae4f1);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+
+.block-deptdashboard-content .local-deptdashboard-filters select {
+    background-color: var(--tlu-panel, #fff);
+    border: 1px solid var(--tlu-border, #dae4f1);
+    border-radius: .5rem;
+    color: var(--tlu-heading, #112b57);
+    min-height: 2.75rem;
+    padding: .45rem .6rem;
+}
+
+.block-deptdashboard-content .local-deptdashboard-cards {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+}
+
+.block-deptdashboard-content .local-deptdashboard-card {
+    background-color: var(--tlu-panel, #fff);
+    border-color: var(--tlu-border, #dae4f1);
+    border-top-color: var(--tlu-primary, #1b4590);
+    min-height: 0;
+}
+
+.block-deptdashboard-content .local-deptdashboard-value {
+    color: var(--tlu-heading, #112b57);
+    font-size: clamp(1.15rem, 2vw, 1.65rem);
+    overflow-wrap: anywhere;
+}
+
+.block-deptdashboard-content :is(.local-deptdashboard-label, .local-deptdashboard-date-range, .local-deptdashboard-filters label) {
+    color: var(--tlu-text, #334155);
 }
