@@ -6,6 +6,50 @@
     padding: .25rem .35rem .75rem;
 }
 
+.tlu-department-report #page.drawers #topofscroll.main-inner {
+    box-sizing: border-box;
+    margin-inline: auto;
+    max-width: 96rem;
+    padding-inline: clamp(.7rem, 2.5vw, 2rem);
+    width: 100%;
+}
+
+.tlu-department-report .local-deptdashboard-page {
+    --deptdashboard-line: var(--tlu-border, #dae4f1);
+    --deptdashboard-ink: var(--tlu-heading, #112b57);
+    --deptdashboard-red: var(--tlu-accent, #a51c21);
+    color: var(--tlu-text, #334155);
+}
+
+.tlu-department-report .local-deptdashboard-page :is(.local-deptdashboard-course-panel, .local-deptdashboard-notes,
+        .local-deptdashboard-card) {
+    background-color: var(--tlu-panel, #fff);
+}
+
+.tlu-department-report .local-deptdashboard-page :is(.local-deptdashboard-filter-panel, .local-deptdashboard-card-link) {
+    background-color: var(--tlu-canvas, #f2f5fa);
+}
+
+.tlu-department-report .local-deptdashboard-page .local-deptdashboard-filters select {
+    background-color: var(--tlu-panel, #fff);
+    color: var(--tlu-heading, #112b57);
+}
+
+.tlu-department-report .local-deptdashboard-page .local-deptdashboard-filters select:disabled {
+    background-color: var(--tlu-canvas, #f2f5fa);
+    color: var(--tlu-muted, #52617a);
+}
+
+.tlu-department-report .local-deptdashboard-page .local-deptdashboard-filters input[type="submit"]:is(:hover, :focus, :active) {
+    background-color: #112b57;
+    color: #fff;
+}
+
+.tlu-department-report .local-deptdashboard-page :is(.local-deptdashboard-label, .local-deptdashboard-date-range,
+        .local-deptdashboard-pagecount, .local-deptdashboard-filter-field label) {
+    color: var(--tlu-muted, #52617a);
+}
+
 .local-deptdashboard-page {
     --deptdashboard-blue: #1b4590;
     --deptdashboard-line: #dce5f2;
@@ -161,6 +205,134 @@
 
 .local-deptdashboard-notes p {
     margin: .65rem 0 0;
+}
+
+.department-course-table {
+    border-collapse: separate;
+    border-spacing: 0;
+    color: var(--tlu-text, #334155);
+    table-layout: fixed;
+    width: 100%;
+}
+
+.department-course-table :is(th, td) {
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+    padding: .82rem clamp(.6rem, 1.1vw, 1rem);
+    text-align: start;
+    vertical-align: top;
+}
+
+.department-course-table thead th {
+    background: var(--tlu-selected, #e7effb);
+    color: var(--tlu-heading, #112b57);
+    font-size: .88rem;
+}
+
+.department-course-table thead th:first-child { width: 29%; }
+.department-course-table thead th:nth-child(2) { width: 23%; }
+.department-course-table thead th:nth-child(3) { width: 17%; }
+.department-course-table thead th:nth-child(4) { width: 17%; }
+.department-course-table thead th:last-child { width: 14%; }
+
+.department-course-table tbody :is(th, td) {
+    border-bottom: 1px solid var(--tlu-border, #dae4f1);
+}
+
+.department-course-table tbody tr:focus-within,
+.department-course-table tbody tr:hover {
+    background: var(--tlu-hover, #f0f5fc);
+}
+
+.department-course-name a {
+    font-weight: 700;
+}
+
+.department-course-muted,
+.department-course-expand {
+    color: var(--tlu-muted, #52617a);
+    font-size: .86rem;
+    margin-top: .16rem;
+}
+
+.department-course-active {
+    color: var(--tlu-primary, #1b4590);
+}
+
+.department-course-teacher + .department-course-teacher {
+    margin-top: .5rem;
+}
+
+.department-course-participation strong {
+    font-variant-numeric: tabular-nums;
+}
+
+.department-course-expand summary {
+    color: var(--tlu-primary, #1b4590);
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.department-course-materials {
+    margin: .4rem 0;
+    padding-inline-start: 1.15rem;
+}
+
+.department-course-materials span {
+    display: block;
+}
+
+.department-course-actions a {
+    margin: 0 .2rem .25rem 0;
+    white-space: normal;
+}
+
+.department-course-mobile-label {
+    display: none;
+}
+
+@media (max-width: 767px) {
+    .department-course-table,
+    .department-course-table tbody {
+        display: block;
+    }
+
+    .department-course-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .department-course-table tbody tr {
+        border: 1px solid var(--tlu-border, #dae4f1);
+        border-radius: .65rem;
+        display: grid;
+        gap: .6rem .85rem;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin-bottom: .75rem;
+        padding: .75rem;
+    }
+
+    .department-course-table tbody :is(th, td) {
+        border: 0;
+        min-width: 0;
+        padding: 0;
+    }
+
+    .department-course-name,
+    .department-course-actions {
+        grid-column: 1 / -1;
+    }
+
+    .department-course-mobile-label {
+        color: var(--tlu-muted, #52617a);
+        display: block;
+        font-size: .8rem;
+        font-weight: 600;
+        margin-bottom: .15rem;
+    }
 }
 
 .local-deptdashboard-heading {

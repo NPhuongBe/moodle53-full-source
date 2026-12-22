@@ -2,6 +2,7 @@
 require('../../../config.php');
 
 use local_deptdashboard\local\dashboard;
+use local_deptdashboard\local\activity_log;
 
 require_login();
 if (!dashboard::can_access_dashboard()) {
@@ -40,7 +41,9 @@ $PAGE->set_url(new moodle_url('/local/deptdashboard/index.php', [
 $PAGE->set_title(get_string('dashboard', 'local_deptdashboard'));
 $PAGE->set_heading(get_string('dashboard', 'local_deptdashboard'));
 $PAGE->set_pagelayout('standard');
-$PAGE->requires->css(new moodle_url('/local/deptdashboard/styles.css'));
+$PAGE->add_body_class('tlu-department-report');
+$PAGE->requires->css(new moodle_url('/local/deptdashboard/styles.css', ['rev' => theme_get_revision()]));
+$isevidenceadmin = activity_log::is_admin();
 
 echo $OUTPUT->header();
 echo html_writer::start_div('local-deptdashboard-page');
@@ -114,7 +117,7 @@ echo html_writer::tag('select', $semesterselect, $semesterattrs);
 echo html_writer::end_div();
 echo html_writer::empty_tag('input', ['type' => 'submit', 'class' => 'btn btn-primary', 'value' => get_string('filter')]);
 echo html_writer::end_tag('form');
-if (\local_deptdashboard\local\activity_log::is_admin()) {
+if ($isevidenceadmin) {
     echo html_writer::div(html_writer::link(new moodle_url('/local/deptdashboard/records.php'),
         get_string('openevidencedashboard', 'local_deptdashboard'), ['class' => 'btn btn-outline-primary']), 'mt-3');
 }
@@ -157,7 +160,7 @@ echo html_writer::end_div();
 echo html_writer::end_tag('section');
 
 echo html_writer::start_tag('section', ['class' => 'local-deptdashboard-course-panel', 'aria-labelledby' => 'deptdashboard-courses']);
-echo html_writer::tag('h2', get_string('courses', 'local_deptdashboard'), [
+echo html_writer::tag('h2', get_string('courseclasslist', 'local_deptdashboard'), [
     'id' => 'deptdashboard-courses', 'class' => 'local-deptdashboard-section-heading',
 ]);
 
@@ -169,56 +172,45 @@ if (!$report['courses']) {
     $tocourse = min(($page + 1) * $report['perpage'], $report['totalcourses']);
     $range = (object)['from' => $fromcourse, 'to' => $tocourse, 'total' => $report['totalcourses']];
     echo html_writer::div(get_string('showingcourses', 'local_deptdashboard', $range), 'local-deptdashboard-date-range');
-    $table = new html_table();
-    $table->attributes['class'] = 'generaltable local-deptdashboard-table';
-    $table->head = [get_string('subject', 'local_deptdashboard'), get_string('courseclass', 'local_deptdashboard'),
-        get_string('teachers', 'local_deptdashboard'), get_string('teachingactivitydetail', 'local_deptdashboard'),
-        get_string('learningstudents', 'local_deptdashboard'), get_string('studentcourseviews', 'local_deptdashboard'),
-        get_string('materialchecklist', 'local_deptdashboard'), get_string('details', 'local_deptdashboard')];
+    $rows = [];
+    $materialtypes = dashboard::material_types();
     foreach ($report['courses'] as $course) {
-        $materials = [html_writer::tag('div', html_writer::tag('strong',
-            get_string('uploadedfiles', 'local_deptdashboard', $course->uploaded_file_count)))];
-        foreach (dashboard::material_types() as $type) {
-            $mapping = $course->materials[$type] ?? null;
-            $materials[] = html_writer::tag('div', html_writer::tag('strong', get_string($type, 'local_deptdashboard')) . ': ' .
-                get_string($mapping ? 'linked' : 'notlinked', 'local_deptdashboard'),
-                ['class' => $mapping ? 'local-deptdashboard-ok' : 'local-deptdashboard-missing']);
+        $materials = [];
+        foreach ($materialtypes as $type) {
+            $linked = isset($course->materials[$type]);
+            $materials[] = [
+                'name' => get_string($type, 'local_deptdashboard'),
+                'state' => get_string($linked ? 'linked' : 'notlinked', 'local_deptdashboard'),
+                'linked' => $linked,
+            ];
         }
-        $teachers = $course->teachers ? implode(html_writer::empty_tag('br'), array_map('s', array_values($course->teachers))) :
-            html_writer::tag('span', get_string('teacherunassigned', 'local_deptdashboard'), ['class' => 'local-deptdashboard-missing']);
-        $teacheractivities = [];
+        $teachers = [];
         foreach ($course->teachers as $teacherid => $teachername) {
             $activity = $course->teacher_activity[$teacherid] ?? ['count' => 0, 'summary' => ''];
             $eventcount = (int)$activity['count'];
-            $activitylabel = $eventcount ? get_string('teachingeventcount', 'local_deptdashboard', $eventcount) :
-                get_string('noteachingevents', 'local_deptdashboard');
-            if ($eventcount && !empty($activity['summary'])) {
-                $activitylabel .= html_writer::tag('div', s($activity['summary']), ['class' => 'local-deptdashboard-activity-summary']);
-            }
-            $teacheractivities[] = html_writer::tag('div', s($teachername) . ': ' . $activitylabel, [
-                'class' => $eventcount ? 'local-deptdashboard-ok' : 'local-deptdashboard-missing',
-            ]);
+            $teachers[] = ['name' => $teachername, 'active' => $eventcount > 0, 'summary' => $activity['summary'],
+                'activitylabel' => $eventcount ? get_string('teachingeventcount', 'local_deptdashboard', $eventcount) :
+                    get_string('noteachingevents', 'local_deptdashboard')];
         }
-        $teacheractivity = $teacheractivities ? implode('', $teacheractivities) :
-            html_writer::tag('span', get_string('teacherunassigned', 'local_deptdashboard'), ['class' => 'local-deptdashboard-missing']);
-        $students = dashboard::ratio($course->active_students, $course->enrolled_students);
-        $table->data[] = [
-            format_string($course->fullname),
-            format_string($course->shortname),
-            $teachers,
-            $teacheractivity,
-            $students,
-            (string)$course->student_visits,
-            implode('', $materials),
-            html_writer::link(new moodle_url('/course/view.php', ['id' => $course->id]),
-                get_string('details', 'local_deptdashboard'), ['class' => 'btn btn-secondary']),
+        $name = format_string($course->fullname);
+        $shortname = format_string($course->shortname);
+        $rows[] = [
+            'name' => $name,
+            'shortname' => $name !== $shortname ? $shortname : '',
+            'teachers' => $teachers,
+            'participation' => dashboard::ratio($course->active_students, $course->enrolled_students),
+            'visits' => get_string('coursevisitcount', 'local_deptdashboard', $course->student_visits),
+            'materialstatus' => get_string('coursematerialstatus', 'local_deptdashboard', [
+                'linked' => $course->material_count, 'total' => count($materialtypes),
+            ]),
+            'filecount' => get_string('uploadedfiles', 'local_deptdashboard', $course->uploaded_file_count),
+            'materials' => $materials,
+            'courseurl' => (new moodle_url('/course/view.php', ['id' => $course->id]))->out(false),
+            'evidenceurl' => $isevidenceadmin ?
+                (new moodle_url('/local/deptdashboard/records.php', ['courseid' => $course->id]))->out(false) : '',
         ];
     }
-    echo html_writer::start_div('local-deptdashboard-table-wrap', [
-        'role' => 'region', 'aria-labelledby' => 'deptdashboard-courses', 'tabindex' => 0,
-    ]);
-    echo html_writer::table($table);
-    echo html_writer::end_div();
+    echo $OUTPUT->render_from_template('local_deptdashboard/department_courses', ['rows' => $rows]);
     if ($totalpages > 1) {
         echo html_writer::start_div('local-deptdashboard-pagination');
         if ($page > 0) {

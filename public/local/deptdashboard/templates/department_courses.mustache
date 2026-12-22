@@ -1,0 +1,58 @@
+<table class="department-course-table" role="table" aria-labelledby="deptdashboard-courses">
+    <thead role="rowgroup">
+        <tr role="row">
+            <th scope="col" role="columnheader">{{#str}}courseclass, local_deptdashboard{{/str}}</th>
+            <th scope="col" role="columnheader">{{#str}}teachers, local_deptdashboard{{/str}}</th>
+            <th scope="col" role="columnheader">{{#str}}learningstudents, local_deptdashboard{{/str}}</th>
+            <th scope="col" role="columnheader">{{#str}}materialchecklist, local_deptdashboard{{/str}}</th>
+            <th scope="col" role="columnheader">{{#str}}details, local_deptdashboard{{/str}}</th>
+        </tr>
+    </thead>
+    <tbody role="rowgroup">
+        {{#rows}}
+            <tr role="row">
+                <th class="department-course-name" scope="row" role="rowheader">
+                    <a href="{{courseurl}}">{{{name}}}</a>
+                    {{#shortname}}<div class="department-course-muted">{{{shortname}}}</div>{{/shortname}}
+                </th>
+                <td role="cell">
+                    <span aria-hidden="true" class="department-course-mobile-label">{{#str}}teachers, local_deptdashboard{{/str}}</span>
+                    {{#teachers}}
+                        <div class="department-course-teacher">
+                            <strong>{{name}}</strong>
+                            {{#summary}}
+                                <details class="department-course-expand">
+                                    <summary>{{activitylabel}}</summary>
+                                    <div class="department-course-muted">{{summary}}</div>
+                                </details>
+                            {{/summary}}
+                            {{^summary}}
+                                <div class="department-course-muted{{#active}} department-course-active{{/active}}">{{activitylabel}}</div>
+                            {{/summary}}
+                        </div>
+                    {{/teachers}}
+                    {{^teachers}}<span class="department-course-muted">{{#str}}teacherunassigned, local_deptdashboard{{/str}}</span>{{/teachers}}
+                </td>
+                <td role="cell" class="department-course-participation">
+                    <span aria-hidden="true" class="department-course-mobile-label">{{#str}}learningstudents, local_deptdashboard{{/str}}</span>
+                    <strong>{{participation}}</strong>
+                    <div class="department-course-muted">{{visits}}</div>
+                </td>
+                <td role="cell">
+                    <span aria-hidden="true" class="department-course-mobile-label">{{#str}}materialchecklist, local_deptdashboard{{/str}}</span>
+                    <details class="department-course-expand">
+                        <summary>{{materialstatus}}</summary>
+                        <ul class="department-course-materials">
+                            {{#materials}}<li>{{name}} <span class="department-course-muted{{#linked}} department-course-active{{/linked}}">{{state}}</span></li>{{/materials}}
+                        </ul>
+                    </details>
+                    <div class="department-course-muted">{{filecount}}</div>
+                </td>
+                <td class="department-course-actions" role="cell">
+                    <a class="btn btn-outline-primary btn-sm" href="{{courseurl}}">{{#str}}evidenceopencourse, local_deptdashboard{{/str}}</a>
+                    {{#evidenceurl}}<a class="btn btn-link btn-sm" href="{{evidenceurl}}">{{#str}}learningrecords, local_deptdashboard{{/str}}</a>{{/evidenceurl}}
+                </td>
+            </tr>
+        {{/rows}}
+    </tbody>
+</table>
