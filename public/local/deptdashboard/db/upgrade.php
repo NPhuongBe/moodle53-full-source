@@ -3,7 +3,7 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-/** Install the log annotations table on existing sites. */
+/** Install the log annotations table and restricted department role on existing sites. */
 function xmldb_local_deptdashboard_upgrade(int $oldversion): bool {
     global $DB;
     if ($oldversion < 2026122200) {
@@ -22,6 +22,11 @@ function xmldb_local_deptdashboard_upgrade(int $oldversion): bool {
             $manager->create_table($table);
         }
         upgrade_plugin_savepoint(true, 2026122200, 'local', 'deptdashboard');
+    }
+    if ($oldversion < 2026122201) {
+        require_once(__DIR__ . '/install.php');
+        xmldb_local_deptdashboard_install();
+        upgrade_plugin_savepoint(true, 2026122201, 'local', 'deptdashboard');
     }
     return true;
 }

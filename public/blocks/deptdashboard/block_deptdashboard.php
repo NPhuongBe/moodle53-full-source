@@ -223,10 +223,14 @@ class block_deptdashboard extends block_base {
                     html_writer::tag('span', get_string('teacherunassigned', 'local_deptdashboard'), ['class' => 'local-deptdashboard-missing']);
                 $teacheractivities = [];
                 foreach ($course->teachers as $teacherid => $teachername) {
-                    $eventcount = (int)($course->teacher_activity[$teacherid] ?? 0);
+                    $activity = $course->teacher_activity[$teacherid] ?? ['count' => 0, 'summary' => ''];
+                    $eventcount = (int)$activity['count'];
                     $activitylabel = $eventcount ? get_string('teachingeventcount', 'local_deptdashboard', $eventcount) :
                         get_string('noteachingevents', 'local_deptdashboard');
-                    $teacheractivities[] = html_writer::tag('div', s($teachername) . ': ' . s($activitylabel), [
+                    if ($eventcount && !empty($activity['summary'])) {
+                        $activitylabel .= html_writer::tag('div', s($activity['summary']), ['class' => 'local-deptdashboard-activity-summary']);
+                    }
+                    $teacheractivities[] = html_writer::tag('div', s($teachername) . ': ' . $activitylabel, [
                         'class' => $eventcount ? 'local-deptdashboard-ok' : 'local-deptdashboard-missing',
                     ]);
                 }

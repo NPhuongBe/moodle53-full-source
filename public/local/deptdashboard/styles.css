@@ -452,6 +452,13 @@
     margin: .15rem 0;
 }
 
+.local-deptdashboard-activity-summary {
+    color: #526579;
+    font-size: .82rem;
+    font-weight: 400;
+    padding-left: .5rem;
+}
+
 .local-deptdashboard-ok {
     color: #146c43;
 }
