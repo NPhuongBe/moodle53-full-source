@@ -12,21 +12,21 @@ if (isguestuser() || !dashboard::can_access_dashboard()) {
     throw new moodle_exception('nopermissions', 'error', '', get_string('dashboard', 'local_deptdashboard'));
 }
 $PAGE->set_context(context_system::instance());
-$scope = dashboard::homepage_scope();
 [$dateparams, $datebounds] = dashboard::date_filter();
+$scope = dashboard::homepage_scope($datebounds);
 \core\session\manager::write_close();
 
 $context = [];
 if ($scope) {
     $timezone = core_date::get_user_timezone_object();
-    $key = implode('_', [...array_values($scope), ...$datebounds, hash('sha256', $timezone->getName())]);
+    $key = implode('_', [(int)$USER->id, dashboard::scope_fingerprint(...array_values($scope)), ...array_values($scope), ...$datebounds, hash('sha256', $timezone->getName())]);
     $cache = \core_cache\cache::make('local_deptdashboard', 'homemetrics');
     $snapshot = $cache->get($key);
     if ($snapshot === false || !isset($snapshot['daily'])) {
         $report = dashboard::report($scope['categoryid'], $scope['yearid'], $scope['semesterid'],
             datebounds: $datebounds, dailytimezone: $timezone, summaryonly: true);
         $snapshot = ['totals' => $report['totals'], 'department' => $scope['categoryid'] ? $report['category']->name : '',
-            'year' => $report['year']->name, 'semester' => $report['semester']->name, 'datebounds' => $report['datebounds'],
+            'year' => $report['year']->name, 'semester' => ($report['semester']?->name ?? get_string('allyear', 'local_deptdashboard')), 'datebounds' => $report['datebounds'],
             'daily' => $report['daily']];
         $cache->set($key, $snapshot);
     }

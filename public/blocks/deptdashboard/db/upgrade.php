@@ -23,5 +23,14 @@ function xmldb_block_deptdashboard_upgrade(int $oldversion): bool {
         upgrade_block_savepoint(true, 2026121300, 'deptdashboard');
     }
 
+    // The local site had a newer build number for the previous dashboard block.
+    // Keep the Git implementation while advancing its installed component version.
+    if ($oldversion < 2026122200) {
+        upgrade_block_savepoint(true, 2026122200, 'deptdashboard');
+    }
+
+    if ($oldversion < 2026122300) {
+        upgrade_block_savepoint(true, 2026122300, 'deptdashboard');
+    }
     return true;
 }

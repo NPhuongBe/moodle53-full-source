@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<XMLDB PATH="local/deptdashboard/db" VERSION="20261222" COMMENT="Department dashboard data">
+<XMLDB PATH="local/deptdashboard/db" VERSION="20261224" COMMENT="Department dashboard data">
   <TABLES>
     <TABLE NAME="local_deptdash_mat" COMMENT="Required learning materials linked to course activities">
       <FIELDS>
@@ -36,6 +36,35 @@
       <INDEXES>
         <INDEX NAME="log_uix" UNIQUE="true" FIELDS="logid" />
       </INDEXES>
+    </TABLE>
+    <TABLE NAME="local_deptdash_notever" COMMENT="Append-only annotation revisions">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true" />
+        <FIELD NAME="logid" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="revision" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="action" TYPE="char" LENGTH="16" NOTNULL="true" />
+        <FIELD NAME="body" TYPE="text" NOTNULL="true" />
+        <FIELD NAME="editorid" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" />
+      </FIELDS>
+      <KEYS><KEY NAME="primary" TYPE="primary" FIELDS="id" /><KEY NAME="editor_fk" TYPE="foreign" FIELDS="editorid" REFTABLE="user" REFFIELDS="id" /></KEYS>
+      <INDEXES><INDEX NAME="log_rev_uix" UNIQUE="true" FIELDS="logid,revision" /></INDEXES>
+    </TABLE>
+    <TABLE NAME="local_deptdash_tt83" COMMENT="Frozen aggregate evidence snapshots and internal review">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true" />
+        <FIELD NAME="courseid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" />
+        <FIELD NAME="title" TYPE="char" LENGTH="150" NOTNULL="true" />
+        <FIELD NAME="payload" TYPE="text" NOTNULL="true" />
+        <FIELD NAME="digest" TYPE="char" LENGTH="64" NOTNULL="true" />
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="reviewerid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" />
+        <FIELD NAME="reviewedat" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" />
+        <FIELD NAME="reviewnote" TYPE="text" NOTNULL="true" />
+      </FIELDS>
+      <KEYS><KEY NAME="primary" TYPE="primary" FIELDS="id" /><KEY NAME="author_fk" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id" /></KEYS>
+      <INDEXES><INDEX NAME="course_time_ix" UNIQUE="false" FIELDS="courseid,timecreated" /></INDEXES>
     </TABLE>
   </TABLES>
 </XMLDB>

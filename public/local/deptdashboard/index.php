@@ -1,5 +1,5 @@
 <?php
-require('../../../config.php');
+require_once(__DIR__ . '/../../config.php');
 
 use local_deptdashboard\local\dashboard;
 use local_deptdashboard\local\activity_log;
@@ -31,15 +31,18 @@ $semesters = $yearid ? ($departmentfilters['semesters'][$yearid] ?? []) : [];
 if ($semesterid && !isset($semesters[$semesterid])) {
     $semesterid = 0;
 }
+$cohorts = $yearid ? ($departmentfilters['cohorts'][$yearid] ?? []) : [];
+$cohortkey = optional_param('cohortkey', '', PARAM_ALPHANUMEXT);
+if ($cohortkey !== '' && !isset($cohorts[$cohortkey])) { $cohortkey = ''; }
 $page = max(0, optional_param('page', 0, PARAM_INT));
 [$dateparams, $datebounds] = dashboard::date_filter();
 $timezone = core_date::get_user_timezone_object();
-$scope = ['categoryid' => $categoryid, 'yearid' => $yearid, 'semesterid' => $semesterid] + $dateparams;
-$report = dashboard::report($categoryid, $yearid, $semesterid, $page, dashboard::COURSES_PER_PAGE, $datebounds, $timezone);
+$scope = ['categoryid' => $categoryid, 'yearid' => $yearid, 'semesterid' => $semesterid, 'cohortkey' => $cohortkey] + $dateparams;
+$report = dashboard::report($categoryid, $yearid, $semesterid, $page, dashboard::COURSES_PER_PAGE, $datebounds, $timezone, cohortkey: $cohortkey);
 $context = $categoryid ? context_coursecat::instance($categoryid) : context_system::instance();
 $PAGE->set_context($context);
 $PAGE->set_url(new moodle_url('/local/deptdashboard/index.php', [
-    'categoryid' => $categoryid, 'yearid' => $yearid, 'semesterid' => $semesterid, 'page' => $page,
+    'categoryid' => $categoryid, 'yearid' => $yearid, 'semesterid' => $semesterid, 'cohortkey' => $cohortkey, 'page' => $page,
 ] + $dateparams));
 $PAGE->set_title(get_string('dashboard', 'local_deptdashboard'));
 $PAGE->set_heading(get_string('dashboard', 'local_deptdashboard'));
@@ -50,6 +53,13 @@ $isevidenceadmin = activity_log::is_admin();
 
 echo $OUTPUT->header();
 echo html_writer::start_div('local-deptdashboard-page');
+if (is_siteadmin()) {
+    echo html_writer::div(html_writer::link(new moodle_url('/local/deptdashboard/managegroups.php'), get_string('managegroups','local_deptdashboard'), ['class'=>'btn btn-outline-primary me-2']) .
+        html_writer::link(new moodle_url('/local/deptdashboard/manageheads.php'), get_string('manageheads','local_deptdashboard'), ['class'=>'btn btn-outline-primary me-2']) .
+        html_writer::link(new moodle_url('/local/mytlu/schedule.php'), 'Đồng bộ đào tạo', ['class'=>'btn btn-outline-primary me-2']) .
+        html_writer::link(new moodle_url('/local/mytlu/formula.php'), 'Công thức điểm quá trình', ['class'=>'btn btn-outline-primary me-2']) .
+        html_writer::link(new moodle_url('/local/deptdashboard/calendar.php'), 'Lịch học kỳ', ['class'=>'btn btn-outline-primary']), 'mb-3');
+}
 echo html_writer::start_tag('section', ['class' => 'local-deptdashboard-filter-panel'] +
     ($categoryid ? ['aria-labelledby' => 'deptdashboard-scope'] : ['aria-label' => get_string('filter')]));
 if ($categoryid) {
@@ -58,7 +68,7 @@ if ($categoryid) {
     ]);
 }
 
-echo html_writer::start_tag('form', ['method' => 'get', 'action' => new moodle_url('/local/deptdashboard/index.php'), 'class' => 'local-deptdashboard-filters']);
+echo html_writer::start_tag('form', ['method' => 'get', 'action' => new moodle_url('/local/deptdashboard/index.php'), 'class' => 'local-deptdashboard-filters', 'id' => 'deptdashboard-report-filters']);
 foreach ($dateparams as $name => $value) {
     echo html_writer::empty_tag('input', ['name' => $name, 'value' => $value, 'type' => 'hidden']);
 }
@@ -78,7 +88,7 @@ foreach ($options as $id => $label) {
     $categoryselect .= html_writer::tag('option', $label, ['value' => $id, 'selected' => (int)$id === $categoryid ? 'selected' : null]);
 }
 echo html_writer::tag('select', $categoryselect, ['id' => 'categoryid', 'name' => 'categoryid',
-    'onchange' => 'this.form.submit()']);
+    'data-dependent-category' => '1']);
 echo html_writer::end_div();
 }
 echo html_writer::start_div('local-deptdashboard-filter-field');
@@ -112,6 +122,10 @@ if (!$yearid) {
 }
 echo html_writer::tag('select', $semesterselect, $semesterattrs);
 echo html_writer::end_div();
+echo html_writer::start_div('local-deptdashboard-filter-field');
+echo html_writer::label(get_string('cohort','local_deptdashboard'), 'cohortkey');
+echo html_writer::select([''=>get_string('allcohorts','local_deptdashboard')]+$cohorts, 'cohortkey', $cohortkey, false, ['id'=>'cohortkey','disabled'=>!$yearid]);
+echo html_writer::end_div();
 echo html_writer::empty_tag('input', ['type' => 'submit', 'class' => 'btn btn-primary', 'value' => get_string('filter')]);
 echo html_writer::end_tag('form');
 if ($isevidenceadmin) {
@@ -125,7 +139,8 @@ echo html_writer::div($OUTPUT->notification(get_string('chooseyearsemester', 'lo
 echo html_writer::div(get_string('filterpending', 'local_deptdashboard'), 'alert alert-info', [
     'id' => 'deptdashboard-filter-pending', 'hidden' => true,
 ]);
-echo html_writer::script("(function(){const f=document.querySelector('.local-deptdashboard-filters'),y=document.getElementById('yearid'),s=document.getElementById('semesterid');if(!f||!y||!s)return;function update(){s.disabled=!y.value;for(const o of s.options){if(o.value!=='0'){o.disabled=o.dataset.yearid!==y.value;o.hidden=o.disabled;}}if(s.selectedOptions[0]&&s.selectedOptions[0].disabled)s.value='0';}y.addEventListener('change',function(){update();if(y.value)f.submit();});update();})();");
+require_once(__DIR__ . '/classes/local/filter_controls.php');
+echo \local_deptdashboard\local\filter_controls::script('deptdashboard-report-filters', $filtercatalog, $categoryid);
 
 if (!$yearid) {
     echo html_writer::end_div();
@@ -195,14 +210,14 @@ if (!$report['courses']) {
         echo html_writer::start_div('local-deptdashboard-pagination');
         if ($page > 0) {
             echo html_writer::link(new moodle_url('/local/deptdashboard/index.php', [
-                'categoryid' => $categoryid, 'yearid' => $yearid, 'semesterid' => $semesterid, 'page' => $page - 1] + $dateparams),
+                'categoryid' => $categoryid, 'yearid' => $yearid, 'semesterid' => $semesterid, 'cohortkey' => $cohortkey, 'page' => $page - 1] + $dateparams),
                 get_string('previouspage', 'local_deptdashboard'), ['class' => 'btn btn-secondary']);
         }
         echo html_writer::tag('span', get_string('pageof', 'local_deptdashboard', (object)[
             'page' => $page + 1, 'total' => $totalpages]), ['class' => 'local-deptdashboard-pagecount']);
         if ($page + 1 < $totalpages) {
             echo html_writer::link(new moodle_url('/local/deptdashboard/index.php', [
-                'categoryid' => $categoryid, 'yearid' => $yearid, 'semesterid' => $semesterid, 'page' => $page + 1] + $dateparams),
+                'categoryid' => $categoryid, 'yearid' => $yearid, 'semesterid' => $semesterid, 'cohortkey' => $cohortkey, 'page' => $page + 1] + $dateparams),
                 get_string('nextpage', 'local_deptdashboard'), ['class' => 'btn btn-secondary']);
         }
         echo html_writer::end_div();

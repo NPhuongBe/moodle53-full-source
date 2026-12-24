@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<XMLDB PATH="local/aiusage/db" VERSION="20261223" COMMENT="AI governance pilot">
+  <TABLES>
+    <TABLE NAME="local_aiusage_policy" COMMENT="Local AI policy, disclosure and evidence workflow">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true" />
+        <FIELD NAME="name" TYPE="char" LENGTH="150" NOTNULL="true" />
+        <FIELD NAME="revision" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="active" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="1" />
+        <FIELD NAME="mode" TYPE="char" LENGTH="16" NOTNULL="true" />
+        <FIELD NAME="body" TYPE="text" NOTNULL="true" />
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" />
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id" />
+        <KEY NAME="user_fk" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id" />
+      </KEYS>
+    </TABLE>
+    <TABLE NAME="local_aiusage_polver" COMMENT="Local AI policy, disclosure and evidence workflow">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true" />
+        <FIELD NAME="policyid" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="revision" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="name" TYPE="char" LENGTH="150" NOTNULL="true" />
+        <FIELD NAME="mode" TYPE="char" LENGTH="16" NOTNULL="true" />
+        <FIELD NAME="body" TYPE="text" NOTNULL="true" />
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" />
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id" />
+        <KEY NAME="user_fk" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id" />
+        <KEY NAME="policy_fk" TYPE="foreign" FIELDS="policyid" REFTABLE="local_aiusage_policy" REFFIELDS="id" />
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="policy_revision_uix" UNIQUE="true" FIELDS="policyid,revision" />
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="local_aiusage_rule" COMMENT="Local AI policy, disclosure and evidence workflow">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true" />
+        <FIELD NAME="assignmentid" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="policyid" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="policyrevision" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" />
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id" />
+        <KEY NAME="user_fk" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id" />
+        <KEY NAME="policy_fk" TYPE="foreign" FIELDS="policyid" REFTABLE="local_aiusage_policy" REFFIELDS="id" />
+        <KEY NAME="assignment_fk" TYPE="foreign-unique" FIELDS="assignmentid" REFTABLE="assign" REFFIELDS="id" />
+      </KEYS>
+    </TABLE>
+    <TABLE NAME="local_aiusage_decl" COMMENT="Local AI policy, disclosure and evidence workflow">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true" />
+        <FIELD NAME="assignmentid" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="submissionid" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="attemptnumber" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="policyid" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="policyrevision" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="revision" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="used" TYPE="char" LENGTH="3" NOTNULL="true" DEFAULT="" />
+        <FIELD NAME="ack" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" />
+        <FIELD NAME="tool" TYPE="char" LENGTH="255" NOTNULL="true" DEFAULT="" />
+        <FIELD NAME="purpose" TYPE="text" NOTNULL="true" />
+        <FIELD NAME="scope" TYPE="text" NOTNULL="true" />
+        <FIELD NAME="verification" TYPE="text" NOTNULL="true" />
+        <FIELD NAME="evidence" TYPE="text" NOTNULL="true" />
+        <FIELD NAME="status" TYPE="char" LENGTH="16" NOTNULL="true" />
+        <FIELD NAME="contenthash" TYPE="char" LENGTH="64" NOTNULL="true" DEFAULT="" />
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="submittedat" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" />
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id" />
+        <KEY NAME="user_fk" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id" />
+        <KEY NAME="policy_fk" TYPE="foreign" FIELDS="policyid" REFTABLE="local_aiusage_policy" REFFIELDS="id" />
+        <KEY NAME="assignment_fk" TYPE="foreign" FIELDS="assignmentid" REFTABLE="assign" REFFIELDS="id" />
+        <KEY NAME="submission_fk" TYPE="foreign-unique" FIELDS="submissionid" REFTABLE="assign_submission" REFFIELDS="id" />
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="assignment_user_ix" UNIQUE="false" FIELDS="assignmentid,userid" />
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="local_aiusage_declver" COMMENT="Local AI policy, disclosure and evidence workflow">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true" />
+        <FIELD NAME="declid" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="revision" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="snapshot" TYPE="text" NOTNULL="true" />
+        <FIELD NAME="action" TYPE="char" LENGTH="24" NOTNULL="true" />
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" />
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id" />
+        <KEY NAME="user_fk" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id" />
+        <KEY NAME="decl_fk" TYPE="foreign" FIELDS="declid" REFTABLE="local_aiusage_decl" REFFIELDS="id" />
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="decl_revision_uix" UNIQUE="true" FIELDS="declid,revision" />
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="local_aiusage_review" COMMENT="Local AI policy, disclosure and evidence workflow">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true" />
+        <FIELD NAME="declid" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="declrevision" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="state" TYPE="char" LENGTH="24" NOTNULL="true" />
+        <FIELD NAME="comment" TYPE="text" NOTNULL="true" />
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" />
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id" />
+        <KEY NAME="user_fk" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id" />
+        <KEY NAME="decl_fk" TYPE="foreign" FIELDS="declid" REFTABLE="local_aiusage_decl" REFFIELDS="id" />
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="decl_time_ix" UNIQUE="false" FIELDS="declid,timecreated" />
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="local_aiusage_reply" COMMENT="Local AI policy, disclosure and evidence workflow">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true" />
+        <FIELD NAME="declid" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="declrevision" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="body" TYPE="text" NOTNULL="true" />
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" />
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id" />
+        <KEY NAME="user_fk" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id" />
+        <KEY NAME="decl_fk" TYPE="foreign" FIELDS="declid" REFTABLE="local_aiusage_decl" REFFIELDS="id" />
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="decl_time_ix" UNIQUE="false" FIELDS="declid,timecreated" />
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="local_aiusage_audit" COMMENT="Local AI policy, disclosure and evidence workflow">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true" />
+        <FIELD NAME="cmid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" />
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="action" TYPE="char" LENGTH="32" NOTNULL="true" />
+        <FIELD NAME="entityid" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="details" TYPE="text" NOTNULL="true" />
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" />
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id" />
+        <KEY NAME="user_fk" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id" />
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="cm_time_ix" UNIQUE="false" FIELDS="cmid,timecreated" />
+      </INDEXES>
+    </TABLE>
+  </TABLES>
+</XMLDB>

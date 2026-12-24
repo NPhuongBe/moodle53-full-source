@@ -1,0 +1,21 @@
+/* Keep the internal evidence report readable when saved through the browser. */
+@media print {
+    body#page-admin-local-deptdashboard-tt83 { background: white !important; color: black; }
+    #page-admin-local-deptdashboard-tt83 #page-header,
+    #page-admin-local-deptdashboard-tt83 .navbar,
+    #page-admin-local-deptdashboard-tt83 .moremenu,
+    #page-admin-local-deptdashboard-tt83 .drawer,
+    #page-admin-local-deptdashboard-tt83 footer,
+    #page-admin-local-deptdashboard-tt83 form,
+    #page-admin-local-deptdashboard-tt83 .btn,
+    #page-admin-local-deptdashboard-tt83 button { display: none !important; }
+    #page-admin-local-deptdashboard-tt83 #page,
+    #page-admin-local-deptdashboard-tt83 #topofscroll,
+    #page-admin-local-deptdashboard-tt83 #region-main { margin: 0 !important; padding: 0 !important; width: 100%; }
+    #page-admin-local-deptdashboard-tt83 .table-responsive { overflow: visible !important; }
+    #page-admin-local-deptdashboard-tt83 table { width: 100%; font-size: 10pt; }
+    #page-admin-local-deptdashboard-tt83 thead { display: table-header-group; }
+    #page-admin-local-deptdashboard-tt83 tr { break-inside: avoid; }
+    #page-admin-local-deptdashboard-tt83 h2,
+    #page-admin-local-deptdashboard-tt83 h3 { break-after: avoid; }
+}

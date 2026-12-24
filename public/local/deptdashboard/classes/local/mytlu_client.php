@@ -25,7 +25,7 @@ final class mytlu_client {
     }
 
     /** Store the dated academic calendar used by Moodle's catalog. */
-    public function refresh_semester_calendar(): int {
+    public function semester_calendar(): array {
         $calendar = [];
         $seen = 0;
         $page = 1;
@@ -47,13 +47,22 @@ final class mytlu_client {
         if (!$calendar) {
             throw new \RuntimeException('No dated semesters were returned by myTLU.');
         }
+        return $calendar;
+    }
+
+    public function refresh_semester_calendar(): int {
+        $calendar = $this->semester_calendar();
         set_config('mytlu_semester_calendar', json_encode($calendar, JSON_THROW_ON_ERROR), 'local_deptdashboard');
+        set_config('calendar_refreshed_at', time(), 'local_deptdashboard');
         return count($calendar);
     }
 
     /** Return a client using credentials from the Moodle server environment. */
     public static function from_server(): self {
         global $CFG;
+        if (class_exists('\\local_mytlu\\credentials') && \local_mytlu\credentials::available()) {
+            return new self(accesstoken: \local_mytlu\credentials::get());
+        }
         $secret = trim((string) getenv('MYTLU_CLIENT_SECRET'));
         $token = trim((string) getenv('MYTLU_ACCESS_TOKEN'));
         $path = $CFG->local_deptdashboard_mytlu_token_file ?? '';
@@ -161,10 +170,13 @@ final class mytlu_client {
     private function request(string $stage, string $url, ?array $form = null, string $token = ''): array {
         global $CFG;
         require_once($CFG->libdir . '/filelib.php');
-        $curl = new \curl();
+        $curl = new \curl(['cache' => false]);
         $curl->setHeader('Accept: application/json');
         $options = ['CURLOPT_CONNECTTIMEOUT' => 10, 'CURLOPT_TIMEOUT' => 30,
             'CURLOPT_FOLLOWLOCATION' => false, 'CURLOPT_SSL_VERIFYPEER' => true, 'CURLOPT_SSL_VERIFYHOST' => 2];
+        if (PHP_OS_FAMILY === 'Windows' && defined('CURLSSLOPT_NATIVE_CA')) {
+            $options['CURLOPT_SSL_OPTIONS'] = CURLSSLOPT_NATIVE_CA;
+        }
         if ($form !== null) {
             $curl->setHeader('Content-Type: application/x-www-form-urlencoded');
             $body = $curl->post($url, http_build_query($form, '', '&', PHP_QUERY_RFC3986), $options);

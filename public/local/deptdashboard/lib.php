@@ -9,6 +9,10 @@ function local_deptdashboard_extend_navigation(global_navigation $navigation): v
     $navigation->add(get_string('dashboard', 'local_deptdashboard'),
         new moodle_url('/local/deptdashboard/index.php'), navigation_node::TYPE_CUSTOM,
         null, 'local_deptdashboard');
+    if (has_capability('moodle/site:config', context_system::instance())) {
+        $navigation->add('Rà soát và hồ sơ minh chứng TT83', new moodle_url('/local/deptdashboard/tt83.php'),
+            navigation_node::TYPE_CUSTOM, null, 'local_deptdashboard_tt83');
+    }
 }
 
 /**

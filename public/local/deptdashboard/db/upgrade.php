@@ -28,5 +28,25 @@ function xmldb_local_deptdashboard_upgrade(int $oldversion): bool {
         xmldb_local_deptdashboard_install();
         upgrade_plugin_savepoint(true, 2026122201, 'local', 'deptdashboard');
     }
+    if ($oldversion < 2026122300) {
+        upgrade_plugin_savepoint(true, 2026122300, 'local', 'deptdashboard');
+    }
+    if ($oldversion < 2026122400) {
+        $file = new xmldb_file(__DIR__ . '/install.xml');
+        if (!$file->loadXMLStructure()) { throw new moodle_exception('ddlxmlfileerror'); }
+        $structure = $file->getStructure();
+        foreach (['local_deptdash_notever', 'local_deptdash_tt83'] as $name) {
+            $table = $structure->getTable($name);
+            if (!$DB->get_manager()->table_exists($table)) { $DB->get_manager()->create_table($table); }
+        }
+        foreach ($DB->get_records('local_deptdash_lognote') as $note) {
+            if ($note->body !== '' && !$DB->record_exists('local_deptdash_notever', ['logid' => $note->logid])) {
+                $DB->insert_record('local_deptdash_notever', (object)['logid' => $note->logid,
+                    'revision' => 1, 'action' => 'baseline', 'body' => $note->body,
+                    'editorid' => $note->editorid, 'timecreated' => $note->timemodified]);
+            }
+        }
+        upgrade_plugin_savepoint(true, 2026122400, 'local', 'deptdashboard');
+    }
     return true;
 }

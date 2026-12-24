@@ -1,0 +1,38 @@
+#mytlu-bulk .mytlu-filters {
+    display: grid;
+    grid-template-columns: minmax(230px, 1fr) minmax(260px, 2fr);
+    gap: 1rem;
+}
+#mytlu-bulk #bulk-results {
+    min-width: 1100px;
+}
+#mytlu-bulk #bulk-results th:first-child,
+#mytlu-bulk #bulk-results td:first-child {
+    min-width: 95px;
+    text-align: center;
+    vertical-align: middle;
+}
+#mytlu-bulk .mytlu-select {
+    position: static;
+    float: none;
+    margin: 0;
+    width: 1.15rem;
+    height: 1.15rem;
+    cursor: pointer;
+    accent-color: #28783b;
+}
+#mytlu-bulk tr.mytlu-selectable td:first-child {
+    background-color: #edf8ef;
+}
+#mytlu-bulk .mytlu-unavailable {
+    color: #5b6470;
+    font-size: .85rem;
+}
+#mytlu-bulk #bulk-results td {
+    overflow-wrap: anywhere;
+}
+@media (max-width: 700px) {
+    #mytlu-bulk .mytlu-filters {
+        grid-template-columns: 1fr;
+    }
+}

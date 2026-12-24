@@ -12,6 +12,7 @@
                 <form method="post" action="{{noteurl}}">
                     <input type="hidden" name="sesskey" value="{{sesskey}}">
                     <input type="hidden" name="action" value="save">
+                    <input type="hidden" name="expectedrevision" value="{{noterevision}}">
                     <label class="form-label" for="activitylog-note">{{#str}}activitylognotebody, local_deptdashboard{{/str}}</label>
                     <textarea class="form-control mb-3" id="activitylog-note" name="body" rows="4" maxlength="2000" required>{{notebody}}</textarea>
                     <button class="btn btn-primary" type="submit">{{#str}}savechanges{{/str}}</button>
@@ -21,6 +22,7 @@
                     <form method="post" action="{{noteurl}}" class="d-flex flex-wrap align-items-center gap-3 mt-4">
                         <input type="hidden" name="sesskey" value="{{sesskey}}">
                         <input type="hidden" name="action" value="delete">
+                        <input type="hidden" name="expectedrevision" value="{{noterevision}}">
                         <div class="form-check">
                             <input class="form-check-input" type="checkbox" id="activitylog-confirm" name="confirmdelete" value="1" required>
                             <label class="form-check-label" for="activitylog-confirm">{{#str}}activitylogconfirm, local_deptdashboard{{/str}}</label>
@@ -28,6 +30,12 @@
                         <button class="btn btn-outline-danger" type="submit">{{#str}}delete{{/str}}</button>
                     </form>
                 {{/hasnote}}
+                <h4 class="h6 mt-4">Lịch sử ghi chú giải trình</h4>
+                <p class="small">Sửa hoặc gỡ ghi chú hiện hành vẫn giữ các bản trước. Sự kiện Moodle gốc không thay đổi. Hiển thị tối đa 100 phiên bản gần nhất.</p>
+                <ul class="list-group">
+                {{#notehistory}}<li class="list-group-item"><strong>Phiên bản {{revision}} — {{action}}</strong><br>{{time}}; người thực hiện ID {{actor}}<pre class="text-wrap mb-0">{{body}}</pre></li>{{/notehistory}}
+                {{^notehistory}}<li class="list-group-item">Chưa có phiên bản được ghi nhận.</li>{{/notehistory}}
+                </ul>
             </div>
         </section>
     {{/note}}

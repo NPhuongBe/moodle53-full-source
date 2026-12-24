@@ -1,0 +1,1 @@
+(function(){'use strict';function init(){const b=document.getElementById('aiusage-print');if(b){b.addEventListener('click',()=>window.print());}}if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',init);}else{init();}})();

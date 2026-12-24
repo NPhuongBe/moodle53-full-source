@@ -1,3 +1,9 @@
+# Bản local ghép 0.11.0
+
+Bản local hiện giữ giao diện, nhật ký và minh chứng từ bản Git, khôi phục quản lý khoa/bộ môn và phân quyền tường minh của bản trước. Đồng bộ đào tạo tiếp tục dùng module local_mytlu và token mã hóa đã có. [Hướng dẫn và kết quả kiểm tra bản ghép](HYBRID_LOCAL.md).
+
+Các mục dưới đây được giữ làm tài liệu của bản Git gốc. Cơ chế phân quyền và vận hành hiện tại xem tài liệu bản ghép ở trên.
+
 # Bảng quản lý lớp học phần theo bộ môn (staging)
 
 Plugin local cho Moodle 5.3 staging tại `127.0.0.1:8082`.

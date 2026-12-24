@@ -1,5 +1,5 @@
 <?php
-require('../../../config.php');
+require_once(__DIR__ . '/../../config.php');
 
 use local_deptdashboard\local\dashboard;
 
@@ -11,12 +11,13 @@ $categoryid = required_param('categoryid', PARAM_INT);
 $yearid = required_param('yearid', PARAM_INT);
 $semesterid = optional_param('semesterid', 0, PARAM_INT);
 $type = optional_param('type', '', PARAM_ALPHA);
+$cohortkey = optional_param('cohortkey', '', PARAM_ALPHANUMEXT);
 if (!in_array($type, ['teacher', 'student'], true)) {
     throw new moodle_exception('invalidparameter');
 }
 
 [, $datebounds] = dashboard::date_filter();
-$rows = dashboard::activity_export_rows($categoryid, $yearid, $semesterid, $type, $datebounds);
+$rows = dashboard::activity_export_rows($categoryid, $yearid, $semesterid, $type, $datebounds, $cohortkey);
 require_once($CFG->libdir . '/csvlib.class.php');
 $writer = new csv_export_writer('semicolon', '"', 'text/csv; charset=utf-8', true);
 $activitylabel = get_string($type === 'teacher' ? 'teacheractivity' : 'studentactivity', 'local_deptdashboard');

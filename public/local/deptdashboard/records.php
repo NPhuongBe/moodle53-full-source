@@ -136,5 +136,7 @@ if ($courseid && $courseid !== SITEID) {
 }
 
 echo $OUTPUT->header();
+echo html_writer::link(new moodle_url('/local/deptdashboard/tt83.php', ['courseid' => $courseid]),
+    'Rà soát TT83 và lưu hồ sơ minh chứng', ['class' => 'btn btn-outline-primary mb-3']);
 echo $OUTPUT->render_from_template('local_deptdashboard/learning_records', $data);
 echo $OUTPUT->footer();

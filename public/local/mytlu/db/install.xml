@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<XMLDB PATH="local/mytlu/db" VERSION="20261223" COMMENT="myTLU course mapping, sync audit and local grade formula">
+  <TABLES>
+    <TABLE NAME="local_mytlu_course" COMMENT="Unique mapping from myTLU class to Moodle course">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true" />
+        <FIELD NAME="classuuid" TYPE="char" LENGTH="128" NOTNULL="true" DEFAULT="" />
+        <FIELD NAME="semester" TYPE="char" LENGTH="64" NOTNULL="true" DEFAULT="" />
+        <FIELD NAME="courseid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" />
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" />
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id" />
+        <KEY NAME="course_fk" TYPE="foreign-unique" FIELDS="courseid" REFTABLE="course" REFFIELDS="id" />
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="class_uuid_uix" UNIQUE="true" FIELDS="classuuid" />
+      </INDEXES>
+    </TABLE>
+    <TABLE NAME="local_mytlu_run" COMMENT="Aggregate sync runs without student data or credentials">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true" />
+        <FIELD NAME="origin" TYPE="char" LENGTH="24" NOTNULL="true" DEFAULT="scheduled" />
+        <FIELD NAME="mode" TYPE="char" LENGTH="16" NOTNULL="true" DEFAULT="preview" />
+        <FIELD NAME="semester" TYPE="char" LENGTH="64" NOTNULL="true" DEFAULT="" />
+        <FIELD NAME="categoryid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" />
+        <FIELD NAME="scope" TYPE="char" LENGTH="16" NOTNULL="true" DEFAULT="linked" />
+        <FIELD NAME="status" TYPE="char" LENGTH="24" NOTNULL="true" DEFAULT="running" />
+        <FIELD NAME="timestarted" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" />
+        <FIELD NAME="timefinished" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" />
+        <FIELD NAME="classcount" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" />
+        <FIELD NAME="processed" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" />
+        <FIELD NAME="enrolled" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" />
+        <FIELD NAME="createdusers" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" />
+        <FIELD NAME="already" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" />
+        <FIELD NAME="skipped" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" />
+        <FIELD NAME="errors" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" />
+        <FIELD NAME="errorcode" TYPE="char" LENGTH="64" NOTNULL="true" DEFAULT="" />
+      </FIELDS>
+      <KEYS><KEY NAME="primary" TYPE="primary" FIELDS="id" /></KEYS>
+      <INDEXES><INDEX NAME="time_idx" UNIQUE="false" FIELDS="timestarted" /><INDEX NAME="status_idx" UNIQUE="false" FIELDS="status" /></INDEXES>
+    </TABLE>
+    <TABLE NAME="local_mytlu_entry" COMMENT="Per-course aggregate outcomes and reason counts">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true" />
+        <FIELD NAME="runid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" />
+        <FIELD NAME="courseid" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" />
+        <FIELD NAME="classuuid" TYPE="char" LENGTH="128" NOTNULL="true" DEFAULT="" />
+        <FIELD NAME="status" TYPE="char" LENGTH="24" NOTNULL="true" DEFAULT="success" />
+        <FIELD NAME="enrolled" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" />
+        <FIELD NAME="createdusers" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" />
+        <FIELD NAME="already" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" />
+        <FIELD NAME="skipped" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" />
+        <FIELD NAME="errorcode" TYPE="char" LENGTH="64" NOTNULL="true" DEFAULT="" />
+        <FIELD NAME="reasons" TYPE="text" NOTNULL="false" />
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" />
+      </FIELDS>
+      <KEYS><KEY NAME="primary" TYPE="primary" FIELDS="id" /><KEY NAME="run_fk" TYPE="foreign" FIELDS="runid" REFTABLE="local_mytlu_run" REFFIELDS="id" /></KEYS>
+      <INDEXES><INDEX NAME="run_course_uix" UNIQUE="true" FIELDS="runid,courseid" /></INDEXES>
+    </TABLE>
+    <TABLE NAME="local_mytlu_formula" COMMENT="Course-local process grade formula; contains no student grades">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true" />
+        <FIELD NAME="courseid" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="revision" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="1" />
+        <FIELD NAME="definition" TYPE="text" NOTNULL="true" />
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" />
+      </FIELDS>
+      <KEYS><KEY NAME="primary" TYPE="primary" FIELDS="id" /><KEY NAME="course_fk" TYPE="foreign-unique" FIELDS="courseid" REFTABLE="course" REFFIELDS="id" /><KEY NAME="user_fk" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id" /></KEYS>
+    </TABLE>
+    <TABLE NAME="local_mytlu_formver" COMMENT="Formula revision audit without student scores">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true" />
+        <FIELD NAME="formulaid" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="revision" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="definition" TYPE="text" NOTNULL="true" />
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" />
+      </FIELDS>
+      <KEYS><KEY NAME="primary" TYPE="primary" FIELDS="id" /><KEY NAME="formula_fk" TYPE="foreign" FIELDS="formulaid" REFTABLE="local_mytlu_formula" REFFIELDS="id" /><KEY NAME="user_fk" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id" /></KEYS>
+      <INDEXES><INDEX NAME="formula_revision_uix" UNIQUE="true" FIELDS="formulaid,revision" /></INDEXES>
+    </TABLE>
+    <TABLE NAME="local_mytlu_tpl" COMMENT="Local process grade template configuration without student marks">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true" />
+        <FIELD NAME="name" TYPE="char" LENGTH="120" NOTNULL="true" />
+        <FIELD NAME="revision" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="active" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="1" />
+        <FIELD NAME="definition" TYPE="text" NOTNULL="true" />
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" />
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id" />
+        <KEY NAME="user_fk" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id" />
+      </KEYS>
+    </TABLE>
+    <TABLE NAME="local_mytlu_tplver" COMMENT="Local process grade template configuration without student marks">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true" />
+        <FIELD NAME="templateid" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="revision" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="name" TYPE="char" LENGTH="120" NOTNULL="true" />
+        <FIELD NAME="definition" TYPE="text" NOTNULL="true" />
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" />
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id" />
+        <KEY NAME="template_fk" TYPE="foreign" FIELDS="templateid" REFTABLE="local_mytlu_tpl" REFFIELDS="id" />
+        <KEY NAME="user_fk" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id" />
+      </KEYS>
+      <INDEXES><INDEX NAME="template_revision_uix" UNIQUE="true" FIELDS="templateid,revision" /></INDEXES>
+    </TABLE>
+    <TABLE NAME="local_mytlu_tplcourse" COMMENT="Local process grade template configuration without student marks">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true" />
+        <FIELD NAME="courseid" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="templateid" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="templaterevision" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" />
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id" />
+        <KEY NAME="template_fk" TYPE="foreign" FIELDS="templateid" REFTABLE="local_mytlu_tpl" REFFIELDS="id" />
+        <KEY NAME="user_fk" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id" />
+        <KEY NAME="course_fk" TYPE="foreign-unique" FIELDS="courseid" REFTABLE="course" REFFIELDS="id" />
+      </KEYS>
+    </TABLE>
+    <TABLE NAME="local_mytlu_tplaudit" COMMENT="Local process grade template configuration without student marks">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true" />
+        <FIELD NAME="courseid" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="templateid" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="templaterevision" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" />
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id" />
+        <KEY NAME="template_fk" TYPE="foreign" FIELDS="templateid" REFTABLE="local_mytlu_tpl" REFFIELDS="id" />
+        <KEY NAME="user_fk" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id" />
+        <KEY NAME="course_fk" TYPE="foreign" FIELDS="courseid" REFTABLE="course" REFFIELDS="id" />
+      </KEYS>
+    </TABLE>
+    <TABLE NAME="local_mytlu_mockrun" COMMENT="Local-only simulated grade delivery, never official training grades">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true" />
+        <FIELD NAME="requestid" TYPE="char" LENGTH="64" NOTNULL="true" />
+        <FIELD NAME="courseid" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="formularevision" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="scenario" TYPE="char" LENGTH="24" NOTNULL="true" />
+        <FIELD NAME="status" TYPE="char" LENGTH="16" NOTNULL="true" />
+        <FIELD NAME="payload" TYPE="text" NOTNULL="true" />
+        <FIELD NAME="sourcehash" TYPE="char" LENGTH="64" NOTNULL="true" />
+        <FIELD NAME="sourceitems" TYPE="text" NOTNULL="true" />
+        <FIELD NAME="response" TYPE="text" NOTNULL="false" />
+        <FIELD NAME="httpcode" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" />
+        <FIELD NAME="itemcount" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="timesent" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" />
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id" />
+        <KEY NAME="course_fk" TYPE="foreign" FIELDS="courseid" REFTABLE="course" REFFIELDS="id" />
+        <KEY NAME="user_fk" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id" />
+      </KEYS>
+      <INDEXES><INDEX NAME="request_uix" UNIQUE="true" FIELDS="requestid" /><INDEX NAME="course_time_ix" UNIQUE="false" FIELDS="courseid,timecreated" /></INDEXES>
+    </TABLE>
+    <TABLE NAME="local_mytlu_mockmark" COMMENT="Local-only simulated grade delivery, never official training grades">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true" />
+        <FIELD NAME="courseid" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="mark" TYPE="number" LENGTH="10" NOTNULL="true" DECIMALS="4" />
+        <FIELD NAME="requestid" TYPE="char" LENGTH="64" NOTNULL="true" />
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" />
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id" />
+        <KEY NAME="course_fk" TYPE="foreign" FIELDS="courseid" REFTABLE="course" REFFIELDS="id" />
+        <KEY NAME="user_fk" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id" />
+      </KEYS>
+      <INDEXES><INDEX NAME="course_user_uix" UNIQUE="true" FIELDS="courseid,userid" /></INDEXES>
+    </TABLE>
+    <TABLE NAME="local_mytlu_mocktry" COMMENT="Local-only simulated grade delivery, never official training grades">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true" />
+        <FIELD NAME="runid" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="userid" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="httpcode" TYPE="int" LENGTH="10" NOTNULL="true" />
+        <FIELD NAME="outcome" TYPE="char" LENGTH="24" NOTNULL="true" />
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" />
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id" />
+        <KEY NAME="run_fk" TYPE="foreign" FIELDS="runid" REFTABLE="local_mytlu_mockrun" REFFIELDS="id" />
+        <KEY NAME="user_fk" TYPE="foreign" FIELDS="userid" REFTABLE="user" REFFIELDS="id" />
+      </KEYS>
+      <INDEXES><INDEX NAME="run_time_ix" UNIQUE="false" FIELDS="runid,timecreated" /></INDEXES>
+    </TABLE>
+  </TABLES>
+</XMLDB>

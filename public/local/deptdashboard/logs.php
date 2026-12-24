@@ -52,32 +52,24 @@ if ($noteid) {
         $body = trim(optional_param('body', '', PARAM_RAW));
         $delete = $action === 'delete' && optional_param('confirmdelete', 0, PARAM_BOOL);
         if ($delete || ($action === 'save' && $body !== '' && core_text::strlen($body) <= 2000)) {
-            $lock = \core\lock\lock_config::get_lock_factory('local_deptdashboard')->get_lock('lognote_' . $noteid, 5);
-            if (!$lock) {
-                throw new moodle_exception('activitylognoteerror', 'local_deptdashboard');
-            }
-            try {
-                $existing = $DB->get_record('local_deptdash_lognote', ['logid' => $noteid]);
-                if ($delete) {
-                    $DB->delete_records('local_deptdash_lognote', ['logid' => $noteid]);
-                } else if ($existing) {
-                    $DB->update_record('local_deptdash_lognote', (object) ['id' => $existing->id, 'body' => $body,
-                        'editorid' => $USER->id, 'timemodified' => time()]);
-                } else {
-                    $DB->insert_record('local_deptdash_lognote', (object) ['logid' => $noteid, 'body' => $body,
-                        'editorid' => $USER->id, 'timecreated' => time(), 'timemodified' => time()]);
-                }
-            } finally {
-                $lock->release();
-            }
+            \local_deptdashboard\local\log_annotation::save($noteid, $body, $delete,
+                required_param('expectedrevision', PARAM_INT));
             redirect($url, get_string('changessaved'), null, \core\output\notification::NOTIFY_SUCCESS);
         }
         $data['error'] = get_string('activitylognoteerror', 'local_deptdashboard');
     }
     $note = $DB->get_record('local_deptdash_lognote', ['logid' => $event->id]);
-    $data += ['note' => true, 'notebody' => $body ?? ($note->body ?? ''), 'hasnote' => (bool) $note,
+    $data += ['note' => true, 'notebody' => $body ?? ($note->body ?? ''), 'hasnote' => $note && $note->body !== '',
         'eventlabel' => activity_log::event_label($event), 'eventtime' => userdate($event->timecreated),
         'sesskey' => sesskey(), 'noteurl' => (new moodle_url($url, ['note' => $event->id]))->out(false)];
+    $data['noterevision'] = \local_deptdashboard\local\log_annotation::revision($noteid);
+    $data['notehistory'] = [];
+    foreach ($DB->get_records('local_deptdash_notever', ['logid' => $noteid], 'revision DESC', '*', 0, 100) as $version) {
+        $data['notehistory'][] = ['revision' => $version->revision, 'actor' => $version->editorid,
+            'time' => userdate($version->timecreated), 'body' => $version->body,
+            'action' => ['baseline' => 'Bản ghi trước cải tiến', 'save' => 'Lưu nội dung', 'withdraw' => 'Gỡ ghi chú hiện hành'][$version->action] ?? $version->action];
+    }
+
 } else {
     $startyear = $now->setDate($year, 1, 1)->setTime(0, 0);
     $endyear = $startyear->modify('+1 year');

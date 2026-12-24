@@ -1,0 +1,68 @@
+<?php
+if(PHP_SAPI!=='cli'||($argv[1]??'')!=='--run-local-rollback'){exit(1);}
+define('AIUSAGE_LOCAL_TEST',true);require(__DIR__.'/fixture.php');
+use local_aiusage\service as ai;
+try{
+    $aiCheck($aiAssign->get_submission_plugin_by_type('aiusage')->is_enabled(),'policy activates native submission companion');
+    $aiCheck((int)$aiAssign->get_instance()->grade===0,'pilot is ungraded');
+    $aiCheck($aiReject(fn()=>ai::save_policy($aiPolicy->id,0,'Stale','limited','Body',1)),'stale policy edit rejected');
+    \core\session\manager::set_user($aiStudents[0]);$notices=[];
+    $blank=(object)['onlinetext_editor'=>['text'=>'Synthetic draft without declaration.','format'=>FORMAT_PLAIN,'itemid'=>0]];
+    $aiCheck($aiAssign->save_submission($blank,$notices),'native draft save works without final declaration');
+    $s=$aiAssign->get_user_submission($aiStudents[0]->id,false);$draft=ai::declaration((int)$s->id);
+    $aiCheck($aiReject(fn()=>$aiAssign->submit_for_grading((object)[],[]))&&$DB->get_field('assign_submission','status',['id'=>$s->id])==='draft','direct native final-submit API cannot bypass missing acknowledgement');
+    $data=$aiData((int)$aiStudents[0]->id);$data->aiusage_ack=0;$notices=[];$aiAssign->save_submission($data,$notices);
+    $aiCheck($aiReject(fn()=>$aiAssign->submit_for_grading((object)[],[])),'missing read acknowledgement blocks final submit');
+    $data=$aiData((int)$aiStudents[0]->id);$data->aiusage_tool='';$aiAssign->save_submission($data,$notices);
+    $aiCheck($aiReject(fn()=>$aiAssign->submit_for_grading((object)[],[])),'AI yes requires complete tool and verification information');
+    $d=$aiSubmit($aiStudents[0]);$sid=(int)$d->submissionid;$revision=(int)$d->revision;
+    $aiCheck($d->status==='submitted'&&$d->submittedat>0&&$d->contenthash===ai::content_hash($sid),'submitted declaration seals with actual content fingerprint');
+    $vercount=$DB->count_records('local_aiusage_declver',['declid'=>$d->id]);ai::finalize($sid);
+    $aiCheck($DB->count_records('local_aiusage_declver',['declid'=>$d->id])===$vercount,'duplicate submitted event is idempotent');
+    $aiCheck($aiReject(fn()=>ai::save($aiAssign,$aiAssign->get_user_submission($aiStudents[0]->id,false),$aiData((int)$aiStudents[0]->id))),'sealed declaration cannot be overwritten');
+    $aiCheck($aiReject(fn()=>ai::review((int)$d->id,$revision,0,'reviewed','Forged student review')),'student cannot review own declaration');
+    \core\session\manager::set_user($aiStudents[1]);$aiCheck($aiReject(fn()=>ai::read((int)$d->id)),'student cannot read another declaration');
+    \core\session\manager::set_user($aiTeacher);$aiCheck($aiReject(fn()=>ai::save_policy(0,0,'Forbidden','limited','Body',1)),'teacher cannot change global policy library');
+    ai::review((int)$d->id,$revision,0,'needs_clarification','Nêu rõ cách tự kiểm chứng kết quả AI.');$review=ai::latest_review((int)$d->id,$revision);
+    $aiCheck($review->state==='needs_clarification','teacher can request clarification');
+    \core\session\manager::set_user($aiStudents[0]);ai::reply((int)$d->id,$revision,(int)$review->id,'Tôi đã đối chiếu tài liệu gốc và sửa lại cách diễn đạt.');
+    $aiCheck((int)ai::read((int)$d->id)->revision===$revision&&$DB->count_records('local_aiusage_reply',['declid'=>$d->id])===1,'clarification is appended without rewriting sealed declaration');
+    \core\session\manager::set_user($aiTeacher);ai::review((int)$d->id,$revision,(int)$review->id,'reviewed','Đã đọc bản khai và đối chiếu giải trình.');
+    $aiCheck($DB->count_records('local_aiusage_review',['declid'=>$d->id])===2,'review history remains append-only');
+    $aiCheck($aiReject(fn()=>ai::review((int)$d->id,$revision,0,'reviewed','Stale review')),'concurrent stale review rejected');
+    $grades=$DB->count_records('grade_grades');
+    $oldtext=$DB->get_field('assignsubmission_onlinetext','onlinetext',['submission'=>$sid]);
+    $DB->set_field('assignsubmission_onlinetext','onlinetext','Changed synthetic content',['submission'=>$sid]);
+    $latest=ai::latest_review((int)$d->id,$revision);
+    $aiCheck($aiReject(fn()=>ai::review((int)$d->id,$revision,(int)$latest->id,'reviewed','Changed work')),'changed submitted work cannot be reviewed as original');
+    $DB->set_field('assignsubmission_onlinetext','onlinetext',$oldtext,['submission'=>$sid]);
+    \core\session\manager::set_user(get_admin());
+    $p2=ai::save_policy((int)$aiPolicy->id,1,'AI fixture v2','forbidden','Quy định mới, không được sử dụng AI.',1);
+    $rule=ai::rule($aiAid);ai::apply($aiAid,(int)$p2->id,2,ai::rule_state($rule));
+    $aiCheck((int)ai::effective($aiAid,ai::read((int)$d->id))->revision===1,'new policy does not rewrite policy accepted by submitted learner');
+    $flag=(object)['policyid'=>$p2->id,'policyrevision'=>2,'used'=>'yes'];
+    $aiCheck(ai::warning($flag)!=='','policy contradiction is flagged for human review');
+    $d2=$aiSubmit($aiStudents[1],'no');
+    $aiCheck($d2->used==='no'&&$d2->tool===''&&$d2->scope===''&&$d2->verification==='','no-AI declaration does not retain unnecessary tool details');
+    \core\session\manager::set_user($aiTeacher);$report=\local_aiusage\evidence::build($aiAid);
+    $aiCheck(count($report['rows'])===2&&count($report['policies'])===2,'evidence includes both policy versions and permitted declarations');
+    $aiCheck(count(\local_aiusage\evidence::csv_rows($report))===3&&\local_aiusage\evidence::cell('=1+1')==="'=1+1",'CSV rows agree with report and formula injection is neutralized');
+    $DB->set_field('course_modules','groupmode',SEPARATEGROUPS,['id'=>$aiCmid]);
+    rebuild_course_cache($aiCourse->id,true);
+    $group=groups_create_group((object)['courseid'=>$aiCourse->id,'name'=>'AI allowed group']);groups_add_member($group,$aiTeacher->id);groups_add_member($group,$aiStudents[0]->id);
+    assign_capability('moodle/site:accessallgroups',CAP_PROHIBIT,$aiTeacherRole,context_module::instance($aiCmid)->id,true);accesslib_clear_all_caches(true);\core\session\manager::set_user($aiTeacher);
+    $aiCheck(count(ai::report($aiAid))===1&&$aiReject(fn()=>ai::read((int)$d2->id)),'separate groups protect detail and evidence export');
+    \core\session\manager::set_user(get_admin());$plugin=$aiAssign->get_submission_plugin_by_type('aiusage');$plugin->disable();
+    $aiCheck($plugin->is_enabled(),'unchecking generic submission setting cannot bypass an applied rule');
+    $plugin->set_config('enabled',1);
+    ai::reopen($sid);$DB->set_field('assign_submission','status','draft',['id'=>$sid]);
+    $reopened=ai::declaration($sid);$aiCheck(!$reopened->ack&&$reopened->status==='draft'&&ai::precheck($DB->get_record('assign_submission',['id'=>$sid]))!==null,'reopened work requires new acknowledgement and retains history');
+    $historyBeforeRemove=$DB->count_records('local_aiusage_declver',['declid'=>$d->id]);$plugin->remove($DB->get_record('assign_submission',['id'=>$sid]));
+    $aiCheck(ai::declaration($sid)->status==='removed'&&$DB->count_records('local_aiusage_declver',['declid'=>$d->id])===$historyBeforeRemove+1&&
+        $DB->count_records('local_aiusage_review',['declid'=>$d->id])===2,'removing a reopened submission preserves prior declarations and reviews');
+    $DB->set_field('assign','submissiondrafts',0,['id'=>$aiAid]);\core\session\manager::set_user($aiStudents[2]);$direct=ai::assignment($aiAid);$notices=[];
+    $aiCheck($aiReject(fn()=>$direct->save_submission((object)['onlinetext_editor'=>['text'=>'Direct submit bypass fixture','format'=>FORMAT_PLAIN,'itemid'=>0]],$notices)),'disabling drafts cannot bypass final declaration validation');
+    $aiCheck($DB->count_records('grade_grades')===$grades,'AI review and policy changes do not create grade values');
+    $aiCheck($DB->count_records('user')===$aiBefore['user'],'no accounts created');
+}catch(Throwable $e){$aiFailure=$e;}
+$aiFinish();if($aiFailure){throw $aiFailure;}echo 'AI workflow integration checks completed',PHP_EOL;
